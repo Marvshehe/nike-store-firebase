@@ -1,0 +1,51 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function activeCustomer() {
+      return signedIn()
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isActive == true;
+    }
+
+    function admin() {
+      return signedIn() && request.auth.token.admin == true;
+    }
+
+    match /products/{productId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /users/{userId} {
+      allow create: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly(['name', 'email', 'role', 'isActive', 'createdAt'])
+        && request.resource.data.role == 'customer'
+        && request.resource.data.isActive == true
+        && request.resource.data.email == request.auth.token.email;
+      allow read: if (activeCustomer() && request.auth.uid == userId) || admin();
+      allow update: if admin()
+        || (activeCustomer()
+          && request.auth.uid == userId
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name']));
+      allow delete: if false;
+    }
+
+    match /orders/{orderId} {
+      allow read: if admin() || (activeCustomer() && resource.data.userId == request.auth.uid);
+      allow write: if false;
+    }
+
+    match /dailySalesImports/{importId} {
+      allow read: if admin();
+      allow write: if false;
+      match /rows/{rowId} {
+        allow read: if admin();
+        allow write: if false;
+      }
+    }
+  }
+}

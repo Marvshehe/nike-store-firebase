@@ -1,0 +1,12 @@
+{
+  "name": "nike-shop",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "powershell -NoProfile -ExecutionPolicy Bypass -File .\\serve.ps1",
+    "deploy": "firebase deploy --only hosting,functions,firestore:rules,storage"
+  },
+  "devDependencies": {
+    "firebase-tools": "^15.37.0"
+  }
+}

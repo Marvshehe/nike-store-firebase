@@ -1,0 +1,22 @@
+{
+  "name": "nike-store-functions",
+  "private": true,
+  "engines": {
+    "node": "22"
+  },
+  "main": "index.js",
+  "scripts": {
+    "lint": "node --check index.js",
+    "test": "node --test validation.test.js",
+    "set-admin": "node scripts/set-admin.js",
+    "migrate-mysql": "node scripts/migrate-mysql.js"
+  },
+  "dependencies": {
+    "firebase-admin": "^14.5.1",
+    "firebase-functions": "^7.4.0"
+  },
+  "devDependencies": {
+    "dotenv": "^16.5.0",
+    "mysql2": "^3.14.1"
+  }
+}
