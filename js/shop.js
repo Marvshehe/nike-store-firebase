@@ -393,11 +393,11 @@
     box.innerHTML = html;
   }
 
-  let requestSubmitted = false;
+  let orderSubmitted = false;
 
-  function finishOrderRequest(request) {
-    if (requestSubmitted) return;
-    requestSubmitted = true;
+  function finishOrder(order) {
+    if (orderSubmitted) return;
+    orderSubmitted = true;
     const cartCleared = clearCart();
 
     const form = document.getElementById("checkout-form");
@@ -406,31 +406,66 @@
     if (success) {
       success.hidden = false;
       const heading = success.querySelector("h3");
-      if (heading) heading.textContent = "COD request submitted";
+      if (heading) heading.textContent = "Order placed";
       const copy = success.querySelector(".order-success-copy");
       if (copy) {
-        copy.textContent = `Thanks ${request.name}! We’ll review your request and contact you to confirm stock, final price, and delivery. No payment has been taken.`;
+        copy.textContent = `Thanks ${order.name}! Your Cash on Delivery order has been saved. Payment is due when it is delivered.`;
       }
-      const requestId = success.querySelector("[data-request-id]");
-      if (requestId) requestId.textContent = request.id;
-      const requestStatus = success.querySelector(".order-request-status");
-      if (requestStatus) requestStatus.textContent = "This is a request, not a confirmed order.";
+      const orderNumber = success.querySelector("[data-order-number]");
+      if (orderNumber) orderNumber.textContent = order.orderNumber;
+      const orderTotal = success.querySelector("[data-order-total]");
+      if (orderTotal) orderTotal.textContent = formatPeso(order.total);
+      const receiptStatus = success.querySelector(".order-receipt-status");
+      if (receiptStatus) {
+        receiptStatus.textContent = order.receiptEmailSent
+          ? `A receipt was emailed to ${order.email}.`
+          : "Your order is saved, but we couldn't email the receipt. Please contact the store.";
+      }
     }
-    showToast(cartCleared ? "COD request submitted — cart cleared" : "Request submitted, but the cart could not be cleared.");
+    showToast(cartCleared ? "Order placed — cart cleared" : "Order saved, but the cart could not be cleared.");
   }
 
-  async function submitOrderRequest(request, cart) {
+  async function submitOrder(request, cart) {
     await firebaseClientReady;
-    if (typeof window.firebaseCreateOrderRequest !== "function") {
-      throw new Error("Order requests are not ready. Refresh the page and try again.");
+    const apiBase = window.firebaseCheckoutApiBase;
+    if (!apiBase) {
+      throw new Error("The checkout service is not configured yet. Please contact the store.");
     }
-    return window.firebaseCreateOrderRequest({
-      name: request.name,
-      email: request.email,
-      shippingAddress: request.shippingAddress,
-      coupon: getCouponCode(),
-      items: cart.map((item) => ({ id: item.id, qty: item.qty })),
-    });
+    const headers = await window.firebaseAuthHeaders();
+    let response;
+    try {
+      response = await fetch(`${apiBase.replace(/\/+$/, "")}/api/orders`, {
+        method: "POST",
+        headers: {
+          ...headers,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          name: request.name,
+          email: request.email,
+          shippingAddress: request.shippingAddress,
+          method: "cod",
+          coupon: getCouponCode(),
+          items: cart.map((item) => ({ id: item.id, qty: item.qty })),
+        }),
+      });
+    } catch {
+      throw new Error("Could not connect to the checkout service. Please try again.");
+    }
+
+    let result;
+    try {
+      result = await response.json();
+    } catch {
+      throw new Error("The checkout service returned an invalid response.");
+    }
+    if (!response.ok) {
+      throw new Error(result.error || "Could not save your order. Please try again.");
+    }
+    if (typeof result.orderNumber !== "string" || typeof result.total !== "number") {
+      throw new Error("The checkout service returned incomplete order details.");
+    }
+    return result;
   }
 
   function setupCheckoutForm() {
@@ -481,15 +516,15 @@
         email,
         shippingAddress,
       };
-      requestSubmitted = false;
+      orderSubmitted = false;
 
       const submit = form.querySelector("button[type='submit']");
       if (submit) submit.disabled = true;
       try {
-        const requestId = await submitOrderRequest(request, cart);
-        finishOrderRequest({ ...request, id: requestId });
+        const order = await submitOrder(request, cart);
+        finishOrder(order);
       } catch (error) {
-        const message = error.message || "Could not submit the COD request. Please try again.";
+        const message = error.message || "Could not place your COD order. Please try again.";
         setCheckoutError(message);
         showToast(message);
       } finally {

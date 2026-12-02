@@ -1,6 +1,6 @@
 # Firebase setup
 
-The application uses Firebase Authentication and Cloud Firestore. Checkout submits Cash-on-Delivery order requests directly to Firestore, so it works on the Spark plan without a payment processor or Cloud Function. Requests are not confirmed orders: review stock, final price, and delivery details manually in the Firestore `orderRequests` collection before accepting them. MySQL is no longer used by the app. `database/laragon.sql` remains the source schema for the optional one-time migration.
+The application uses Firebase Authentication and Cloud Firestore. Checkout places Cash-on-Delivery orders through a Cloudflare Worker, which verifies the customer, recalculates the total from Firestore products, saves the order, then emails a receipt through Resend. PayMongo is not used. MySQL is no longer used by the app. `database/laragon.sql` remains the source schema for the optional one-time migration.
 
 ## Project setup
 
@@ -8,16 +8,15 @@ The Firebase project `nike-store-marvshehe-2026` is on the no-cost Spark plan. I
 
 1. Install dependencies with `npm install` and `npm --prefix functions install`.
 2. Run `npx firebase login`, then start local emulators with `npm run dev`. The app opens at `http://127.0.0.1:5000`; local Auth, Firestore, Functions, and Storage are isolated from production.
-3. Cloud Storage for Firebase and Cloud Functions require the Blaze pay-as-you-go plan. Billing has not been enabled, so the production Storage bucket and Functions API are not deployed. Product image uploads and protected admin operations remain unavailable until those services are configured and deployed.
-4. Do not upgrade to Blaze unless you have reviewed the pricing and accepted possible charges. If you later deploy Functions for admin operations, set the Resend secret below first.
+3. Checkout is designed to run on [Cloudflare Workers Free](https://developers.cloudflare.com/workers/platform/limits/) (currently up to 100,000 Worker requests per day). Free-plan limits and Resend email limits apply and can change. Do not upgrade a provider plan unless you have reviewed its [pricing](https://developers.cloudflare.com/workers/platform/pricing/).
+4. Create a Cloudflare account, open PowerShell in `workers/checkout`, sign in with `npx wrangler login`, and deploy with `npx wrangler deploy`. This creates the Worker and prints its `workers.dev` URL.
+5. In Google Cloud Console, open project `nike-store-marvshehe-2026`. Under **IAM & Admin > Roles**, create a custom role with `datastore.entities.get` and `datastore.entities.create`. Under **IAM & Admin > Service Accounts**, create a service account, grant it only that role, and create a JSON key. From `workers/checkout`, set the key with `npx wrangler secret put FIREBASE_SERVICE_ACCOUNT_JSON`.
+6. Set the Resend API key with `npx wrangler secret put RESEND_API_KEY`. Enter each secret directly into the Wrangler prompt; never send it in chat or commit it. The Worker variables already contain the Firebase project settings; replace the `orders@example.com` sender in `workers/checkout/wrangler.toml` with an address verified by Resend, then run `npx wrangler deploy` again.
+7. Set `checkoutConfig.apiUrl` in `js/firebase-config.js` to the Worker URL from step 4, then deploy Firebase Hosting. If testing locally, keep Worker secrets in an ignored `workers/checkout/.dev.vars` file.
 
-The optional Functions API requires Firebase ID tokens and enforces administrator custom claims. Firestore rules deny direct writes to products and confirmed orders; they only allow active customers to create their own pending COD request. No payment is collected at request time. Resend credentials are only used by the optional Functions API:
+The Worker verifies Firebase ID tokens and active customer profiles, ignores browser-supplied prices, reads current prices and stock status from Firestore, saves confirmed COD orders in the `orders` collection, and attempts to send the receipt. If email delivery fails, the order is still saved and checkout tells the customer to contact the store. A verified Resend sender and valid API key are required for receipts.
 
-```powershell
-npx firebase functions:secrets:set RESEND_API_KEY
-```
-
-Set `RESEND_SENDER_EMAIL` and `RESEND_SENDER_NAME` in a local `functions/.env.nike-store-marvshehe-2026` file. Use a verified Resend sender. Do not commit any secret values.
+Firebase Cloud Functions remain undeployed on Spark. Product image uploads and the Firebase admin API still require Firebase Blaze; checkout does not use those Functions.
 
 ## Data migration
 
@@ -46,7 +45,7 @@ The account must already exist in Firebase Authentication. Sign out and back in 
 ## Store operations
 
 - The Customers section can suspend and reactivate customer accounts without deleting their profiles or order history.
-- Review COD requests in Firestore and contact the customer to confirm availability, final price, and delivery before accepting an order.
+- Review confirmed COD orders in the Firestore `orders` collection. Payment status starts as pending because payment is due on delivery.
 - Reports support an inclusive creation-date range and CSV export. Imported daily-sales CSV files use `date,product_id,quantity,unit_price`, allow up to 1,000 rows/2 MB, and are idempotent.
 - Product image uploads accept JPG, PNG, WebP, or GIF up to 5 MB and are stored in Firebase Storage.
 - Theme preference and shopping cart remain in browser storage.

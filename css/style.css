@@ -2615,7 +2615,7 @@ body.modal-open {
 	border-radius: 8px;
 }
 
-.order-request-status {
+.order-receipt-status {
 	margin-top: 8px;
 	font-size: 14px;
 	color: #166534;
@@ -3583,7 +3583,7 @@ html[data-theme="dark"] .order-success {
 	border-color: #276544;
 }
 
-html[data-theme="dark"] .order-request-status {
+html[data-theme="dark"] .order-receipt-status {
 	color: #9ae6b4;
 }
 

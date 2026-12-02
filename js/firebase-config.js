@@ -6,3 +6,7 @@ export const firebaseConfig = {
   messagingSenderId: "61230316715",
   appId: "1:61230316715:web:c81bb166cd8aeacd6c0bee",
 };
+
+export const checkoutConfig = {
+  apiUrl: "",
+};

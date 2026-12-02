@@ -130,11 +130,12 @@
     <section class="cart-total-page spad">
         <div class="container">
             <div id="order-success" class="order-success" hidden>
-                <h3>Order request submitted</h3>
+                <h3>Order placed</h3>
                 <p class="order-success-copy"></p>
-                <p class="order-tracking-reference">Request reference: <strong data-request-id></strong></p>
-                <p class="order-tracking-note">This is a request, not a confirmed order. Save this reference.</p>
-                <p class="order-request-status" role="status" aria-live="polite">No payment has been taken.</p>
+                <p class="order-tracking-reference">Order number: <strong data-order-number></strong></p>
+                <p class="order-tracking-reference">Order total: <strong data-order-total></strong></p>
+                <p class="order-tracking-note">Save your order number. Payment is due when your order is delivered.</p>
+                <p class="order-receipt-status" role="status" aria-live="polite"></p>
                 <a href="categories.html">Continue shopping</a>
             </div>
             <form action="#" class="checkout-form" id="checkout-form" novalidate>
@@ -184,9 +185,9 @@
                                     </label>
                                 </li>
                             </ul>
-                            <p class="checkout-note">Submit a COD request. We’ll confirm stock, final price, and delivery with you before accepting it. No payment is taken now.</p>
+                            <p class="checkout-note">Pay when your order is delivered. We’ll email a receipt to the address you provide.</p>
                             <p id="checkout-error" class="auth-message is-error" role="alert" hidden></p>
-                            <button type="submit">Submit COD request</button>
+                            <button type="submit">Place COD order</button>
                         </div>
                     </div>
                 </div>
@@ -324,8 +325,8 @@
     <script src="js/jquery.nice-select.min.js"></script>
     <script src="js/mixitup.min.js"></script>
     <script src="js/main.js"></script>
-    <script src="js/shop.js?v=cod-requests-2"></script>
-    <script type="module" src="js/auth.js?v=cod-requests-2"></script>
+    <script src="js/shop.js?v=cod-checkout-1"></script>
+    <script type="module" src="js/auth.js?v=cod-checkout-1"></script>
 </body>
 
 </html>

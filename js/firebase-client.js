@@ -10,7 +10,6 @@ import {
   updateProfile,
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import {
-  addDoc,
   collection,
   connectFirestoreEmulator,
   doc,
@@ -29,7 +28,7 @@ import {
   uploadBytes,
   getDownloadURL,
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-storage.js";
-import { firebaseConfig } from "./firebase-config.js";
+import { checkoutConfig, firebaseConfig } from "./firebase-config.js";
 
 const useEmulators = ["localhost", "127.0.0.1"].includes(window.location.hostname);
 const configurationIncomplete =
@@ -75,40 +74,6 @@ window.firebaseGetProducts = async () => {
   });
 };
 
-window.firebaseCreateOrderRequest = async (request) => {
-  const user = auth.currentUser;
-  if (!user) throw new Error("Sign in or create an account to submit an order request.");
-  if (
-    !request ||
-    typeof request.name !== "string" ||
-    typeof request.email !== "string" ||
-    typeof request.shippingAddress !== "string" ||
-    !Array.isArray(request.items)
-  ) {
-    throw new Error("The order request is incomplete.");
-  }
-
-  try {
-    const requestRef = await addDoc(collection(db, "orderRequests"), {
-      userId: user.uid,
-      customerName: request.name.trim(),
-      customerEmail: request.email.trim(),
-      shippingAddress: request.shippingAddress.trim(),
-      paymentMethod: "cod",
-      coupon: request.coupon === "NIKE20" ? "NIKE20" : "",
-      items: request.items.map((item) => ({ id: item.id, qty: item.qty })),
-      status: "pending_review",
-      createdAt: serverTimestamp(),
-    });
-    return requestRef.id;
-  } catch (error) {
-    if (error.code === "permission-denied") {
-      throw new Error("Your customer account is not active. Sign in again or contact the store.");
-    }
-    throw error;
-  }
-};
-
 window.firebaseAuthHeaders = async () => {
   const user = auth.currentUser;
   if (!user) return { Accept: "application/json" };
@@ -117,6 +82,9 @@ window.firebaseAuthHeaders = async () => {
     Authorization: `Bearer ${await user.getIdToken()}`,
   };
 };
+window.firebaseCheckoutApiBase = useEmulators
+  ? "http://127.0.0.1:8787"
+  : checkoutConfig.apiUrl.trim();
 window.firebaseApiBase = useEmulators
   ? `http://127.0.0.1:5001/${firebaseConfig.projectId}/asia-southeast1/api`
   : `https://asia-southeast1-${firebaseConfig.projectId}.cloudfunctions.net/api`;
