@@ -1,8 +1,8 @@
 export const firebaseConfig = {
-  apiKey: "YOUR_FIREBASE_WEB_API_KEY",
+  apiKey: "AIzaSyCy9qjKqlkXId0ckZ7tpgB7KCVV7OscmbU",
   authDomain: "nike-store-marvshehe-2026.firebaseapp.com",
   projectId: "nike-store-marvshehe-2026",
   storageBucket: "nike-store-marvshehe-2026.firebasestorage.app",
-  messagingSenderId: "YOUR_FIREBASE_MESSAGING_SENDER_ID",
-  appId: "YOUR_FIREBASE_WEB_APP_ID",
+  messagingSenderId: "61230316715",
+  appId: "1:61230316715:web:c81bb166cd8aeacd6c0bee",
 };

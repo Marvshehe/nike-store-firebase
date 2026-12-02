@@ -1,15 +1,15 @@
 # Firebase setup
 
-The storefront now uses Firebase Authentication, Cloud Firestore, Cloud Storage, and a Firebase HTTPS Function for protected order/admin operations. MySQL is no longer used by the app. `database/laragon.sql` remains the source schema for the optional one-time migration.
+The application has been migrated in code to use Firebase Authentication and Cloud Firestore, with Cloud Storage and an HTTPS Function for image uploads and protected order/admin operations once deployed. MySQL is no longer used by the app. `database/laragon.sql` remains the source schema for the optional one-time migration.
 
 ## Project setup
 
-1. Create the Firebase project `nike-store-marvshehe-2026` and create the Firestore database in `asia-southeast1` (Singapore).
-2. In Authentication, enable Email/Password. Create the default Storage bucket.
-3. Register a Web App in Project settings. Copy its public web configuration into `js/firebase-config.js` (`apiKey`, `messagingSenderId`, and `appId`). These web settings are public; never put service-account keys or payment/email secrets in this file.
-4. Install dependencies with `npm install` and `npm --prefix functions install`.
-5. Run `npx firebase login`, then start local emulators with `npm run dev`. The app opens at `http://127.0.0.1:5000`; local Auth, Firestore, Functions, and Storage are isolated from production.
-6. To deploy, use `npm run deploy`. Firebase Cloud Functions deployment requires a project on the Blaze plan and may incur charges. Review Firebase pricing and enable billing yourself before deploying; this project setup does not enable billing.
+The Firebase project `nike-store-marvshehe-2026` is on the no-cost Spark plan. Its Standard Cloud Firestore database is in `asia-southeast1` (Singapore), production rules are published, Email/Password sign-in is enabled, and the `Nike Store Web` app is registered. Its public web configuration is already in `js/firebase-config.js`. Do not put service-account keys or payment/email secrets in that file.
+
+1. Install dependencies with `npm install` and `npm --prefix functions install`.
+2. Run `npx firebase login`, then start local emulators with `npm run dev`. The app opens at `http://127.0.0.1:5000`; local Auth, Firestore, Functions, and Storage are isolated from production.
+3. Cloud Storage for Firebase and Cloud Functions require the Blaze pay-as-you-go plan. Billing has not been enabled, so the production Storage bucket and Functions API are not deployed. Do not upgrade or deploy these services without reviewing pricing and explicitly approving billing. The current browser app cannot upload product images or complete server-backed orders until those services are configured and deployed.
+4. After billing is approved and configured, set the Functions secrets below, then use `npm run deploy`.
 
 The Functions API recalculates order totals from Firestore product prices, checks stock, requires Firebase ID tokens, and enforces administrator custom claims. Firestore and Storage client rules do not allow direct order/product writes. PayMongo and Resend secret keys are configured only as Firebase Functions secrets:
 
@@ -23,6 +23,8 @@ Set `RESEND_SENDER_EMAIL` and `RESEND_SENDER_NAME` in a local `functions/.env.ni
 ## Data migration
 
 `database/laragon.sql` creates the MySQL schema and seeds ten products. If the existing MySQL database is reachable, migrate its products, users, orders, and daily-sales data after Firebase is configured:
+
+No records from the existing MySQL instance have been imported; it was unavailable during setup. The ten seeded products in the SQL file remain there until the migration is run.
 
 1. Add the source MySQL settings (`DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, and `DB_PASSWORD`) to the ignored root `.env` file.
 2. Authenticate Firebase Admin locally with Application Default Credentials or set `GOOGLE_APPLICATION_CREDENTIALS` to a local service-account file. Do not put that file in the repository.
