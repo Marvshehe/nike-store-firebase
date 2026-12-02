@@ -10,10 +10,14 @@ import {
   updateProfile,
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import {
+  collection,
   connectFirestoreEmulator,
   doc,
   getDoc,
+  getDocs,
   getFirestore,
+  orderBy,
+  query,
   setDoc,
   serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
@@ -51,6 +55,24 @@ export const firebaseAuth = {
 };
 export const firestore = { doc, getDoc, setDoc, serverTimestamp };
 export const storageFiles = { ref, uploadBytes, getDownloadURL };
+
+window.firebaseGetProducts = async () => {
+  const result = await getDocs(query(collection(db, "products"), orderBy("sortOrder")));
+  return result.docs.map((snapshot) => {
+    const product = snapshot.data();
+    return {
+      id: snapshot.id,
+      sortOrder: Number(product.sortOrder || 0),
+      name: product.name,
+      price: Number(product.price),
+      category: product.category,
+      status: product.status || "",
+      stockStatus: product.stockStatus || "in_stock",
+      image: product.image || "",
+      description: product.description || "",
+    };
+  });
+};
 
 window.firebaseAuthHeaders = async () => {
   const user = auth.currentUser;

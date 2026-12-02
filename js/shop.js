@@ -6,7 +6,7 @@
   "use strict";
 
   const firebaseClientReady = new Promise((resolve) => {
-    if (window.firebaseApiBase) {
+    if (window.firebaseGetProducts) {
       resolve();
       return;
     }
@@ -244,18 +244,10 @@
   async function loadProducts() {
     try {
       await firebaseClientReady;
-      const response = await fetch(`${window.firebaseApiBase}/products.php`, {
-        headers: { Accept: "application/json" },
-      });
-      const result = await response.json();
-      if (!response.ok) {
-        throw new Error(result.error || "The product API returned an error.");
+      PRODUCTS = await window.firebaseGetProducts();
+      if (!Array.isArray(PRODUCTS)) {
+        throw new Error("Firestore returned an invalid product catalog.");
       }
-      if (!Array.isArray(result.products)) {
-        throw new Error("The product API returned an invalid catalog.");
-      }
-
-      PRODUCTS = result.products;
       window.SHOP_PRODUCTS = PRODUCTS;
       renderShopPage();
       renderHomeProducts();
