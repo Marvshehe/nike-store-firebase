@@ -1,4 +1,4 @@
-import { storage, storageFiles } from "./firebase-client.js?v=firestore-products-1";
+import { storage, storageFiles } from "./firebase-client.js?v=cod-requests-2";
 
 const adminContent = document.getElementById("admin-content");
 const adminMessage = document.getElementById("admin-message");

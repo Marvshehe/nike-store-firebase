@@ -43,7 +43,7 @@
 
             <section class="admin-panel" data-admin-panel="sales">
                 <h2>Sales and orders</h2>
-                <p class="admin-note">New orders are pending until an administrator verifies payment. Confirm GCash payments in PayMongo before marking them paid.</p>
+                <p class="admin-note">COD requests are not confirmed orders. Review the orderRequests collection in Firebase Console and confirm stock, price, and delivery with the customer.</p>
                 <div class="admin-stats">
                     <article><span>Paid revenue</span><strong id="admin-paid-revenue">₱0.00</strong></article>
                     <article><span>Pending amount</span><strong id="admin-pending-total">₱0.00</strong></article>
@@ -250,8 +250,8 @@
         </div>
     </main>
 
-    <script src="js/shop.js?v=firestore-products-1"></script>
-    <script type="module" src="js/auth.js?v=admin-dashboard-redirect-firestore-products-1"></script>
-    <script type="module" src="js/admin.js?v=product-image-upload-firestore-products-1"></script>
+    <script src="js/shop.js?v=cod-requests-2"></script>
+    <script type="module" src="js/auth.js?v=cod-requests-2"></script>
+    <script type="module" src="js/admin.js?v=cod-requests-2"></script>
 </body>
 </html>

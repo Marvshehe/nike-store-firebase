@@ -3,7 +3,7 @@ import {
   db,
   firebaseAuth,
   firestore,
-} from "./firebase-client.js?v=firestore-products-1";
+} from "./firebase-client.js?v=cod-requests-2";
 
 const ALLOWED_NEXT = new Set([
   "index.html",

@@ -2390,7 +2390,7 @@ ol {
 	}
 }
 
-/* Shop: Unique Arts Apparel, cart, modal, PayMongo */
+/* Shop: cart, product modal, and checkout */
 .brand-text {
 	font-family: "Montserrat", sans-serif;
 	font-weight: 700;
@@ -2600,187 +2600,11 @@ body.modal-open {
 	color: #1e1e1e;
 }
 
-.gcash-badge {
-	background: #007dff;
-	color: #fff;
-	font-size: 11px;
-	font-weight: 700;
-	padding: 3px 8px;
-	border-radius: 4px;
-	margin-left: auto;
-}
-
-.paymongo-note {
+.checkout-note {
 	font-size: 12px;
 	color: #838383;
 	margin-top: 8px;
 	margin-bottom: 8px;
-}
-
-/* PayMongo QR overlay */
-.paymongo-overlay {
-	display: none;
-	position: fixed;
-	inset: 0;
-	z-index: 10001;
-	background: rgba(15, 23, 42, 0.72);
-}
-
-.paymongo-overlay.is-open {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-}
-
-.paymongo-panel {
-	width: min(420px, 92vw);
-	background: #fff;
-	border-radius: 12px;
-	overflow: hidden;
-	box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-}
-
-.paymongo-header {
-	background: #0055e5;
-	color: #fff;
-	padding: 16px 20px;
-	font-size: 15px;
-}
-
-.paymongo-body {
-	padding: 22px;
-	text-align: center;
-}
-
-.paymongo-body p {
-	margin-bottom: 8px;
-	font-size: 14px;
-}
-
-.qr-wrap {
-	margin: 18px auto 12px;
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-}
-
-.qr-frame {
-	padding: 20px;
-	background: #ffffff;
-	border: 1px solid #e2e8f0;
-}
-
-.gcash-qr {
-	display: block;
-	width: min(320px, 72vw);
-	height: auto;
-	aspect-ratio: 1 / 1;
-	background: #fff;
-	object-fit: contain;
-	image-rendering: pixelated;
-	image-rendering: crisp-edges;
-}
-
-.qr-hint {
-	font-size: 12px;
-	color: #838383;
-	margin-top: 8px;
-}
-
-/* Status with color coding */
-.payment-status {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	gap: 10px;
-	padding: 12px 16px;
-	border-radius: 8px;
-	font-size: 14px;
-	font-weight: 600;
-	margin: 14px 0;
-}
-
-.payment-status .status-dot {
-	width: 10px;
-	height: 10px;
-	border-radius: 50%;
-	flex-shrink: 0;
-}
-
-.payment-status.status-pending {
-	background: #fff8e6;
-	color: #b45309;
-	border: 1px solid #fcd34d;
-}
-.payment-status.status-pending .status-dot {
-	background: #f59e0b;
-	animation: pulse-dot 1.4s ease infinite;
-}
-
-.payment-status.status-processing {
-	background: #eff6ff;
-	color: #1d4ed8;
-	border: 1px solid #93c5fd;
-}
-.payment-status.status-processing .status-dot {
-	background: #3b82f6;
-	animation: pulse-dot 0.9s ease infinite;
-}
-
-.payment-status.status-success {
-	background: #f0fdf4;
-	color: #15803d;
-	border: 1px solid #86efac;
-}
-.payment-status.status-success .status-dot {
-	background: #22c55e;
-	animation: none;
-}
-
-.payment-status.status-failed {
-	background: #fef2f2;
-	color: #b91c1c;
-	border: 1px solid #fecaca;
-}
-.payment-status.status-failed .status-dot {
-	background: #ef4444;
-	animation: none;
-}
-
-@keyframes pulse-dot {
-	0%, 100% { opacity: 1; transform: scale(1); }
-	50% { opacity: 0.5; transform: scale(0.85); }
-}
-
-.paymongo-actions {
-	display: flex;
-	gap: 10px;
-	margin-top: 16px;
-}
-
-.paymongo-actions button {
-	flex: 1;
-	border: 0;
-	padding: 12px;
-	cursor: pointer;
-	font-weight: 600;
-	border-radius: 8px;
-	font-size: 13px;
-}
-
-.paymongo-actions [data-cancel-pay] {
-	background: #f1f5f9;
-	color: #334155;
-}
-
-.paymongo-actions [data-simulate-scan] {
-	background: #007dff;
-	color: #fff;
-}
-
-.paymongo-actions [data-simulate-scan]:disabled {
-	opacity: 0.5;
-	cursor: not-allowed;
 }
 
 .order-success {
@@ -2791,7 +2615,7 @@ body.modal-open {
 	border-radius: 8px;
 }
 
-.order-receipt-status {
+.order-request-status {
 	margin-top: 8px;
 	font-size: 14px;
 	color: #166534;
@@ -3578,8 +3402,7 @@ html[data-theme="dark"] .inner-header .main-menu ul li .sub-menu,
 html[data-theme="dark"] .admin-site-header,
 html[data-theme="dark"] .admin-panel,
 html[data-theme="dark"] .auth-modal-dialog,
-html[data-theme="dark"] .pdm-container,
-html[data-theme="dark"] .paymongo-panel {
+html[data-theme="dark"] .pdm-container {
 	background-color: var(--theme-surface);
 	color: var(--theme-text);
 }
@@ -3760,7 +3583,7 @@ html[data-theme="dark"] .order-success {
 	border-color: #276544;
 }
 
-html[data-theme="dark"] .order-receipt-status {
+html[data-theme="dark"] .order-request-status {
 	color: #9ae6b4;
 }
 

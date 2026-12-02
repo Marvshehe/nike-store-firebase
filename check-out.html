@@ -130,11 +130,11 @@
     <section class="cart-total-page spad">
         <div class="container">
             <div id="order-success" class="order-success" hidden>
-                <h3>Payment successful</h3>
+                <h3>Order request submitted</h3>
                 <p class="order-success-copy"></p>
-                <p class="order-tracking-reference">Order ID: <strong data-order-number></strong></p>
-                <p class="order-tracking-note">Save this ID to refer to your order.</p>
-                <p class="order-receipt-status" role="status" aria-live="polite"></p>
+                <p class="order-tracking-reference">Request reference: <strong data-request-id></strong></p>
+                <p class="order-tracking-note">This is a request, not a confirmed order. Save this reference.</p>
+                <p class="order-request-status" role="status" aria-live="polite">No payment has been taken.</p>
                 <a href="categories.html">Continue shopping</a>
             </div>
             <form action="#" class="checkout-form" id="checkout-form" novalidate>
@@ -153,7 +153,7 @@
                         </div>
                         <div class="row">
                             <div class="col-lg-2">
-                                <label class="in-name" for="order-email">Gmail or email for receipt*</label>
+                                <label class="in-name" for="order-email">Contact email*</label>
                             </div>
                             <div class="col-lg-10">
                                 <input type="email" id="order-email" name="email" placeholder="you@gmail.com" autocomplete="email" required maxlength="254">
@@ -178,23 +178,15 @@
                             <h3>Payment</h3>
                             <ul class="payment-options">
                                 <li class="payment-option">
-                                    <input type="radio" name="payment" id="pay-gcash" value="gcash" checked>
-                                    <label for="pay-gcash">
-                                        <span class="pay-label">GCash</span>
-                                        <span class="gcash-badge">PayMongo</span>
-                                    </label>
-                                </li>
-                                <li class="payment-option">
-                                    <input type="radio" name="payment" id="pay-cod" value="cod">
+                                    <input type="radio" name="payment" id="pay-cod" value="cod" checked disabled>
                                     <label for="pay-cod">
                                         <span class="pay-label">Cash on Delivery</span>
                                     </label>
                                 </li>
                             </ul>
-                            <p class="paymongo-note" id="gcash-note">Pay with GCash by scanning the PayMongo QR code after you place the order.</p>
-                            <p class="paymongo-note" id="cod-note" hidden>Pay with cash when your Nike order arrives.</p>
+                            <p class="checkout-note">Submit a COD request. We’ll confirm stock, final price, and delivery with you before accepting it. No payment is taken now.</p>
                             <p id="checkout-error" class="auth-message is-error" role="alert" hidden></p>
-                            <button type="submit">Place your order</button>
+                            <button type="submit">Submit COD request</button>
                         </div>
                     </div>
                 </div>
@@ -202,36 +194,6 @@
         </div>
     </section>
     <!-- Cart Total Page End -->
-
-    <!-- PayMongo GCash overlay -->
-    <div id="paymongo-overlay" class="paymongo-overlay" aria-hidden="true">
-        <div class="paymongo-panel">
-            <div class="paymongo-header">
-                <strong>PayMongo</strong> · Scan with GCash
-            </div>
-            <div class="paymongo-body">
-                <p class="paymongo-customer"></p>
-                <p>Amount due: <strong class="paymongo-amount"></strong></p>
-
-                <div class="qr-wrap">
-                    <div class="qr-frame">
-                        <img id="gcash-qr" class="gcash-qr" src="" alt="PayMongo QR code" width="320" height="320">
-                    </div>
-                    <p class="qr-hint">Open GCash → Scan QR. Raise brightness and hold still until it locks.</p>
-                </div>
-
-                <div id="payment-status" class="payment-status status-pending">
-                    <span class="status-dot"></span>
-                    <span class="status-text">Connecting to PayMongo…</span>
-                </div>
-
-                <p class="paymongo-note">Keep this window open until the status shows payment successful.</p>
-                <div class="paymongo-actions">
-                    <button type="button" data-cancel-pay>Cancel</button>
-                </div>
-            </div>
-        </div>
-    </div>
 
     <!-- Footer Section Begin -->
     <footer class="footer-section spad">
@@ -362,9 +324,8 @@
     <script src="js/jquery.nice-select.min.js"></script>
     <script src="js/mixitup.min.js"></script>
     <script src="js/main.js"></script>
-    <script src="js/paymongo-public.js"></script>
-    <script src="js/shop.js?v=firestore-products-1"></script>
-    <script type="module" src="js/auth.js?v=admin-dashboard-redirect-firestore-products-1"></script>
+    <script src="js/shop.js?v=cod-requests-2"></script>
+    <script type="module" src="js/auth.js?v=cod-requests-2"></script>
 </body>
 
 </html>

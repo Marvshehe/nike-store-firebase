@@ -387,129 +387,18 @@
 
     html += `
       <div class="cart-total">
-        <span>Total</span>
+        <span>Estimated total</span>
         <p>${formatPeso(total)}</p>
       </div>`;
     box.innerHTML = html;
   }
 
-  /* ---------- payment UI toggle ---------- */
-  function setupPaymentToggle() {
-    const gcashRadio = document.getElementById("pay-gcash");
-    const codRadio = document.getElementById("pay-cod");
-    const gcashNote = document.getElementById("gcash-note");
-    const codNote = document.getElementById("cod-note");
+  let requestSubmitted = false;
 
-    if (!gcashRadio || !codRadio) return;
-
-    function sync() {
-      const isGcash = gcashRadio.checked;
-      if (gcashNote) gcashNote.hidden = !isGcash;
-      if (codNote) codNote.hidden = isGcash;
-    }
-
-    gcashRadio.addEventListener("change", sync);
-    codRadio.addEventListener("change", sync);
-    sync();
-  }
-
-  /* ---------- PayMongo QR (GCash scan) ---------- */
-  const PENDING_PAY_KEY = "nike_bb_pending_paymongo";
-  let paymongoPoll = null;
-  let orderFinished = false;
-
-  function setPaymentStatus(state, message) {
-    const el = document.getElementById("payment-status");
-    if (!el) return;
-    el.className = "payment-status status-" + state;
-    const text = el.querySelector(".status-text");
-    if (!text) return;
-    if (message) text.textContent = message;
-    else if (state === "pending") text.textContent = "Connecting to PayMongo…";
-    else if (state === "processing") text.textContent = "Waiting for GCash scan…";
-    else if (state === "success") text.textContent = "Payment successful ✓";
-    else if (state === "failed") text.textContent = "Payment failed";
-  }
-
-  function stopPaymongoPoll() {
-    if (paymongoPoll) {
-      clearInterval(paymongoPoll);
-      paymongoPoll = null;
-    }
-  }
-
-  function openPaymongoOverlay(name, email, amount) {
-    const overlay = document.getElementById("paymongo-overlay");
-    if (!overlay) return;
-
-    const customer = overlay.querySelector(".paymongo-customer");
-    const amountEl = overlay.querySelector(".paymongo-amount");
-    const qrImg = document.getElementById("gcash-qr");
-
-    if (customer) customer.textContent = name + " · " + email;
-    if (amountEl) amountEl.textContent = formatPeso(amount);
-    if (qrImg) {
-      qrImg.removeAttribute("src");
-      qrImg.alt = "PayMongo QR code";
-    }
-
-    setPaymentStatus("pending", "Connecting to PayMongo…");
-    overlay.classList.add("is-open");
-    overlay.setAttribute("aria-hidden", "false");
-    document.body.classList.add("modal-open");
-  }
-
-  function closeGcashQR() {
-    stopPaymongoPoll();
-    const overlay = document.getElementById("paymongo-overlay");
-    if (!overlay) return;
-    overlay.classList.remove("is-open");
-    overlay.setAttribute("aria-hidden", "true");
-    document.body.classList.remove("modal-open");
-  }
-
-  function buildOrderSnapshot(name, email, method, extras) {
-    const extra = extras || {};
-    const cart = extra.items || getCart();
-    const sub = extra.sub != null ? extra.sub : cartSubtotal(cart);
-    const discount = extra.discount != null ? extra.discount : getDiscount(sub);
-    const total = extra.total != null ? extra.total : Math.max(0, sub - discount);
-    return {
-      id: extra.id != null ? extra.id : null,
-      orderNumber: extra.orderNumber || "",
-      name: name || extra.name || "Customer",
-      email: email || extra.email || "",
-      shippingAddress: extra.shippingAddress || "",
-      method: method || extra.method || "gcash",
-      items: cart.map((i) => ({
-        id: i.id,
-        name: i.name,
-        image: i.image || "",
-        qty: i.qty,
-        price: i.price,
-      })),
-      sub,
-      discount,
-      total,
-      paymentIntentId: extra.paymentIntentId || "",
-      clientKey: extra.clientKey || "",
-      date: extra.date || Date.now(),
-    };
-  }
-
-  function finishOrder(order) {
-    if (orderFinished) return;
-    orderFinished = true;
-    const name = order.name;
-    const method = order.method;
-    stopPaymongoPoll();
+  function finishOrderRequest(request) {
+    if (requestSubmitted) return;
+    requestSubmitted = true;
     const cartCleared = clearCart();
-    try {
-      sessionStorage.removeItem(PENDING_PAY_KEY);
-    } catch (error) {
-      console.error("Could not clear pending payment data:", error);
-    }
-    closeGcashQR();
 
     const form = document.getElementById("checkout-form");
     const success = document.getElementById("order-success");
@@ -517,237 +406,31 @@
     if (success) {
       success.hidden = false;
       const heading = success.querySelector("h3");
-      if (heading) heading.textContent = method === "cod" ? "Order placed" : "Payment successful";
+      if (heading) heading.textContent = "COD request submitted";
       const copy = success.querySelector(".order-success-copy");
       if (copy) {
-        copy.textContent =
-          method === "cod"
-            ? `Thanks ${name}! Your order is placed. Pay cash on delivery.`
-            : `Thanks ${name}! Your payment was received through PayMongo.`;
+        copy.textContent = `Thanks ${request.name}! We’ll review your request and contact you to confirm stock, final price, and delivery. No payment has been taken.`;
       }
-      const orderNumber = success.querySelector("[data-order-number]");
-      if (orderNumber) {
-        orderNumber.textContent = order.orderNumber || (order.id != null ? `#${order.id}` : "Unavailable");
-      }
-      const receiptStatus = success.querySelector(".order-receipt-status");
-      if (receiptStatus) {
-        if (method === "cod") {
-          receiptStatus.textContent = order.receiptEmailSent
-            ? "Your receipt was emailed to " + order.email + "."
-            : "Your order is saved, but we couldn't email the receipt. Please contact the store.";
-        } else {
-          receiptStatus.textContent =
-            "Your receipt will be emailed after the store verifies your GCash payment.";
-        }
-      }
+      const requestId = success.querySelector("[data-request-id]");
+      if (requestId) requestId.textContent = request.id;
+      const requestStatus = success.querySelector(".order-request-status");
+      if (requestStatus) requestStatus.textContent = "This is a request, not a confirmed order.";
     }
-    showToast(cartCleared ? "Order placed — cart cleared" : "Order placed, but the cart could not be cleared.");
+    showToast(cartCleared ? "COD request submitted — cart cleared" : "Request submitted, but the cart could not be cleared.");
   }
 
-  function storePendingPayment(order) {
-    try {
-      sessionStorage.setItem(PENDING_PAY_KEY, JSON.stringify(order));
-      return true;
-    } catch (error) {
-      console.error("Could not save pending payment details:", error);
-      return false;
+  async function submitOrderRequest(request, cart) {
+    await firebaseClientReady;
+    if (typeof window.firebaseCreateOrderRequest !== "function") {
+      throw new Error("Order requests are not ready. Refresh the page and try again.");
     }
-  }
-
-  function startStatusPoll(order) {
-    stopPaymongoPoll();
-    paymongoPoll = setInterval(async () => {
-      try {
-        const data = await window.PaymongoGcash.getStatus(order.paymentIntentId, order.clientKey);
-        if (!data || typeof data.status !== "string") {
-          throw new Error("PayMongo returned an invalid payment status.");
-        }
-        if (data.status === "succeeded") {
-          setPaymentStatus("success");
-          finishOrder(order);
-        } else if (data.status === "processing") {
-          setPaymentStatus("processing", "Processing payment…");
-        } else if (data.status === "awaiting_next_action") {
-          setPaymentStatus("processing", "Waiting for GCash scan…");
-        } else if (
-          data.status === "failed" ||
-          data.status === "cancelled" ||
-          data.status === "canceled" ||
-          data.status === "requires_payment_method"
-        ) {
-          stopPaymongoPoll();
-          setPaymentStatus("failed", "Payment was not completed. You can try again.");
-        } else {
-          throw new Error("PayMongo returned an unsupported payment status.");
-        }
-      } catch (error) {
-        console.error("Could not check PayMongo payment status:", error);
-        setPaymentStatus("processing", "Could not check payment status. Retrying…");
-      }
-    }, 3000);
-  }
-
-  async function saveOrder(order, cart) {
-    let response;
-    try {
-      const headers = await window.firebaseAuthHeaders();
-      response = await fetch(`${window.firebaseApiBase}/orders.php`, {
-        method: "POST",
-        headers: {
-          ...headers,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          name: order.name,
-          email: order.email,
-          shippingAddress: order.shippingAddress,
-          method: order.method,
-          coupon: getCouponCode(),
-          items: cart.map((item) => ({ id: item.id, qty: item.qty })),
-        }),
-      });
-    } catch (error) {
-      console.error("Could not reach the order service:", error);
-      throw new Error("Could not connect to the order service. Check your Firebase configuration and connection.");
-    }
-
-    let result;
-    try {
-      result = await response.json();
-    } catch {
-      throw new Error("The order service returned an invalid response.");
-    }
-    if (!response.ok) {
-      throw new Error(result.error || "Could not save your order.");
-    }
-    if (!result || typeof result.id !== "string" || !/^[A-Za-z0-9_-]{1,128}$/.test(result.id) ||
-      !/^NIKE-[A-F0-9]{12}$/.test(result.orderNumber || "")) {
-      throw new Error("The order service returned incomplete order details.");
-    }
-    return result;
-  }
-
-  async function startPaymongoGcash(order) {
-    const name = order.name;
-    const email = order.email;
-    const amount = order.total;
-    orderFinished = false;
-    openPaymongoOverlay(name, email, amount);
-    if (!storePendingPayment(order)) {
-      setPaymentStatus("failed", "Could not save payment recovery details. Your order is pending; contact the store before retrying.");
-      showToast("Could not save payment recovery details.");
-      return;
-    }
-
-    if (!window.PaymongoGcash) {
-      setPaymentStatus("failed", "PayMongo script did not load. Refresh check-out.html.");
-      return;
-    }
-
-    let data;
-    try {
-      data = await window.PaymongoGcash.startCheckout({ name, email, amount, orderId: order.id });
-    } catch (err) {
-      const msg = (err && err.message) || "PayMongo could not create a QR code";
-      setPaymentStatus("failed", msg);
-      showToast(msg);
-      return;
-    }
-
-    const qrImg = document.getElementById("gcash-qr");
-    if (
-      !data ||
-      typeof data.qrImageUrl !== "string" ||
-      !data.qrImageUrl ||
-      typeof data.paymentIntentId !== "string" ||
-      !data.paymentIntentId ||
-      typeof data.clientKey !== "string" ||
-      !data.clientKey ||
-      !qrImg
-    ) {
-      setPaymentStatus("failed", "PayMongo did not return a QR code. Enable QR Ph in your PayMongo dashboard.");
-      return;
-    }
-
-    qrImg.src = data.qrImageUrl;
-    qrImg.style.imageRendering = "pixelated";
-    order.paymentIntentId = data.paymentIntentId;
-    order.clientKey = data.clientKey;
-    const recoverySaved = storePendingPayment(order);
-    setPaymentStatus("processing", "Waiting for GCash scan…");
-    if (!recoverySaved) {
-      setPaymentStatus("processing", "Keep this page open: payment recovery details could not be saved.");
-      showToast("Payment is active, but recovery details could not be saved.");
-    }
-    startStatusPoll(order);
-  }
-
-  async function maybeCompletePaymongoReturn() {
-    if (!document.getElementById("checkout-form")) return;
-
-    const params = new URLSearchParams(window.location.search);
-    const intentId =
-      params.get("payment_intent_id") ||
-      params.get("paymentIntentId") ||
-      "";
-    const clientKeyFromUrl = params.get("client_key") || params.get("clientKey") || "";
-    if (!intentId) return;
-
-    let pending;
-    try {
-      const stored = sessionStorage.getItem(PENDING_PAY_KEY);
-      pending = stored ? JSON.parse(stored) : null;
-    } catch (error) {
-      console.error("Could not restore pending payment details:", error);
-      setPaymentStatus("failed", "Could not restore payment details. Contact the store before retrying.");
-      setCheckoutError("Could not restore payment details. Contact the store before retrying.");
-      showToast("Could not restore payment details.");
-      return;
-    }
-    if (
-      !pending ||
-      typeof pending !== "object" ||
-      !pending.email ||
-      !pending.name ||
-      pending.paymentIntentId !== intentId
-    ) {
-      setPaymentStatus("failed", "Payment details are missing. Contact the store before retrying.");
-      setCheckoutError("Payment details are missing. Contact the store before retrying.");
-      showToast("Payment details are missing.");
-      return;
-    }
-
-    const name = pending.name || "Customer";
-    const order = buildOrderSnapshot(name, pending.email || "", "gcash", pending);
-    openPaymongoOverlay(name, order.email, order.total || pending.amount || 0);
-    setPaymentStatus("processing", "Confirming payment…");
-
-    try {
-      const data = await window.PaymongoGcash.getStatus(
-        intentId,
-        clientKeyFromUrl || pending.clientKey || ""
-      );
-      if (data.status === "succeeded") {
-        setPaymentStatus("success");
-        finishOrder(order);
-        window.history.replaceState({}, "", "check-out.html");
-        return;
-      }
-      if (data.status === "processing" || data.status === "awaiting_next_action") {
-        setPaymentStatus("processing", "Payment is still processing. Keep this page open.");
-        order.paymentIntentId = intentId;
-        order.clientKey = clientKeyFromUrl || pending.clientKey || "";
-        if (order.clientKey) startStatusPoll(order);
-        else setPaymentStatus("failed", "The payment verification key is missing. Contact the store.");
-        return;
-      }
-      setPaymentStatus("failed", "Payment was not completed. You can try again.");
-    } catch (err) {
-      setPaymentStatus(
-        "failed",
-        (err && err.message) || "Could not confirm payment with PayMongo."
-      );
-    }
+    return window.firebaseCreateOrderRequest({
+      name: request.name,
+      email: request.email,
+      shippingAddress: request.shippingAddress,
+      coupon: getCouponCode(),
+      items: cart.map((item) => ({ id: item.id, qty: item.qty })),
+    });
   }
 
   function setupCheckoutForm() {
@@ -764,13 +447,10 @@
       const name = (document.getElementById("order-name") || {}).value?.trim() || "";
       const email = (document.getElementById("order-email") || {}).value?.trim() || "";
       const shippingAddress = (document.getElementById("order-address") || {}).value?.trim() || "";
-      const selectedPayment = document.querySelector('input[name="payment"]:checked');
-      const method = selectedPayment ? selectedPayment.value : "";
 
       clearFieldErrors(form);
       setCheckoutError("");
       let ok = true;
-      let validationMessage = "";
 
       if (name.length < 2 || name.length > 60) {
         showFieldError(document.getElementById("order-name"), "Enter a name between 2 and 60 characters.");
@@ -784,11 +464,6 @@
         showFieldError(document.getElementById("order-address"), "Enter a shipping address between 8 and 500 characters.");
         ok = false;
       }
-      if (!["cod", "gcash"].includes(method)) {
-        validationMessage = "Choose a valid payment method.";
-        ok = false;
-      }
-
       const cart = getCart();
       if (!cart.length) {
         setCheckoutError("Your cart is empty. Add an in-stock product before checking out.");
@@ -797,45 +472,30 @@
       }
 
       if (!ok) {
-        setCheckoutError(validationMessage || "Please correct the highlighted fields and try again.");
+        setCheckoutError("Please correct the highlighted fields and try again.");
         return;
       }
 
-      const sub = cartSubtotal(cart);
-      const discount = getDiscount(sub);
-      const total = Math.max(0, sub - discount);
-      const order = buildOrderSnapshot(name, email, method, {
-        items: cart,
-        sub,
-        discount,
-        total,
+      const request = {
+        name,
+        email,
         shippingAddress,
-      });
-      orderFinished = false;
+      };
+      requestSubmitted = false;
 
       const submit = form.querySelector("button[type='submit']");
       if (submit) submit.disabled = true;
       try {
-        Object.assign(order, await saveOrder(order, cart));
-        if (method === "cod") {
-          finishOrder(order);
-          return;
-        }
-
-        await startPaymongoGcash(order);
+        const requestId = await submitOrderRequest(request, cart);
+        finishOrderRequest({ ...request, id: requestId });
       } catch (error) {
-        const message = error.message || "Could not save your order. Please try again.";
+        const message = error.message || "Could not submit the COD request. Please try again.";
         setCheckoutError(message);
         showToast(message);
       } finally {
         if (submit) submit.disabled = false;
       }
     });
-
-    const overlay = document.getElementById("paymongo-overlay");
-    if (overlay) {
-      overlay.querySelector("[data-cancel-pay]")?.addEventListener("click", closeGcashQR);
-    }
   }
 
   /* ---------- cart page buttons ---------- */
@@ -1105,14 +765,12 @@
   /* ---------- init ---------- */
   document.addEventListener("DOMContentLoaded", () => {
     updateCartCount();
-    maybeCompletePaymongoReturn();
     renderShopPage();
     renderHomeProducts();
     renderProductDetail();
     renderRelatedProducts();
     renderCartPage();
     renderCheckoutSummary();
-    setupPaymentToggle();
     setupCheckoutForm();
     setupCartButtons();
     bindAddButtons(document);

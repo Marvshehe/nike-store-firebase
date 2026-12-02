@@ -10,6 +10,7 @@ import {
   updateProfile,
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import {
+  addDoc,
   collection,
   connectFirestoreEmulator,
   doc,
@@ -72,6 +73,40 @@ window.firebaseGetProducts = async () => {
       description: product.description || "",
     };
   });
+};
+
+window.firebaseCreateOrderRequest = async (request) => {
+  const user = auth.currentUser;
+  if (!user) throw new Error("Sign in or create an account to submit an order request.");
+  if (
+    !request ||
+    typeof request.name !== "string" ||
+    typeof request.email !== "string" ||
+    typeof request.shippingAddress !== "string" ||
+    !Array.isArray(request.items)
+  ) {
+    throw new Error("The order request is incomplete.");
+  }
+
+  try {
+    const requestRef = await addDoc(collection(db, "orderRequests"), {
+      userId: user.uid,
+      customerName: request.name.trim(),
+      customerEmail: request.email.trim(),
+      shippingAddress: request.shippingAddress.trim(),
+      paymentMethod: "cod",
+      coupon: request.coupon === "NIKE20" ? "NIKE20" : "",
+      items: request.items.map((item) => ({ id: item.id, qty: item.qty })),
+      status: "pending_review",
+      createdAt: serverTimestamp(),
+    });
+    return requestRef.id;
+  } catch (error) {
+    if (error.code === "permission-denied") {
+      throw new Error("Your customer account is not active. Sign in again or contact the store.");
+    }
+    throw error;
+  }
 };
 
 window.firebaseAuthHeaders = async () => {

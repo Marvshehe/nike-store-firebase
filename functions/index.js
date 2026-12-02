@@ -12,7 +12,6 @@ initializeApp();
 
 const db = getFirestore();
 const RESEND_API_KEY = defineSecret("RESEND_API_KEY");
-const PAYMONGO_SECRET_KEY = defineSecret("PAYMONGO_SECRET_KEY");
 const MAX_ORDER_ITEMS = 50;
 const MAX_ITEM_QUANTITY = 20;
 
@@ -99,7 +98,7 @@ async function sendReceipt(order) {
     to: [order.customerEmail],
     subject: `Your order receipt - ${order.orderNumber}`,
     text: `Hi ${order.customerName},\n\nThank you for your order.\n\nOrder ID: ${order.orderNumber}\n` +
-      `Payment: ${order.paymentMethod === "cod" ? "Cash on Delivery" : "GCash via PayMongo (payment verified)"}\n\n` +
+      "Payment: Cash on Delivery\n\n" +
       `Items:\n${itemText.join("\n")}\n\nShipping address: ${order.shippingAddress}\n` +
       `Subtotal: ${money(order.subtotal)}\nDiscount: ${money(order.discount)}\nTotal: ${money(order.total)}`,
     html: `<h2>Thanks for your order, ${escape(order.customerName)}!</h2>` +
@@ -141,7 +140,7 @@ async function createOrder(req, res) {
   if (customerName.length < 2) throw new HttpError(400, "Enter a name between 2 and 60 characters.");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail)) throw new HttpError(400, "Enter a valid email address for your receipt.");
   if (shippingAddress.length < 8) throw new HttpError(400, "Enter a shipping address between 8 and 500 characters.");
-  if (!["cod", "gcash"].includes(paymentMethod)) throw new HttpError(400, "Choose a supported payment method.");
+  if (paymentMethod !== "cod") throw new HttpError(400, "Cash on Delivery is the only supported payment method.");
   if (coupon && coupon !== "NIKE20") throw new HttpError(400, "The coupon code is invalid.");
   if (!Array.isArray(body.items) || body.items.length < 1 || body.items.length > MAX_ORDER_ITEMS) {
     throw new HttpError(400, "Your cart is empty or contains too many items.");
@@ -223,55 +222,6 @@ async function createOrder(req, res) {
     receiptEmailSent,
     date: Date.now(),
   });
-}
-
-async function createPaymongoIntent(req, res) {
-  if (req.method !== "POST") throw new HttpError(405, "Method not allowed.");
-  const user = await authContext(req);
-  const orderId = requiredString((req.body || {}).orderId, "Order ID", 128);
-  const snapshot = await db.collection("orders").doc(orderId).get();
-  if (!snapshot.exists || snapshot.data().userId !== user.uid) {
-    throw new HttpError(404, "Order not found.");
-  }
-  const order = snapshot.data();
-  if (order.paymentMethod !== "gcash" || order.paymentStatus !== "pending") {
-    throw new HttpError(409, "This order is not awaiting GCash payment.");
-  }
-  const key = PAYMONGO_SECRET_KEY.value();
-  if (!key) throw new HttpError(503, "PayMongo payments are not configured on the server.");
-  if (Math.round(Number(order.total) * 100) < 100) {
-    throw new HttpError(400, "The order total must be at least PHP 1.00 for GCash payment.");
-  }
-
-  const response = await fetch("https://api.paymongo.com/v1/payment_intents", {
-    method: "POST",
-    headers: {
-      Accept: "application/json",
-      Authorization: `Basic ${Buffer.from(`${key}:`).toString("base64")}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      data: {
-        attributes: {
-          amount: Math.round(order.total * 100),
-          currency: "PHP",
-          payment_method_allowed: ["qrph"],
-          capture_type: "automatic",
-          description: `Nike store order ${order.orderNumber}`,
-        },
-      },
-    }),
-  });
-  const result = await response.json();
-  const intentId = result.data && result.data.id;
-  const clientKey = result.data && result.data.attributes && result.data.attributes.client_key;
-  if (!response.ok || typeof intentId !== "string" || typeof clientKey !== "string") {
-    console.error("PayMongo could not create a payment intent.", response.status);
-    throw new HttpError(502, "PayMongo could not create the payment.");
-  }
-
-  await snapshot.ref.update({ paymentIntentId: intentId, updatedAt: FieldValue.serverTimestamp() });
-  respond(res, 200, { paymentIntentId: intentId, clientKey });
 }
 
 async function adminRequest(req, res, action) {
@@ -545,7 +495,7 @@ async function adminRequest(req, res, action) {
     if (
       paymentStatus === "paid" &&
       previous.paymentStatus !== "paid" &&
-      previous.paymentMethod === "gcash" &&
+      previous.paymentMethod === "cod" &&
       orderStatus !== "cancelled"
     ) {
       receiptEmailSent = await sendReceipt(previous);
@@ -560,7 +510,7 @@ exports.api = onRequest(
     region: "asia-southeast1",
     cors: true,
     maxInstances: 10,
-    secrets: [RESEND_API_KEY, PAYMONGO_SECRET_KEY],
+    secrets: [RESEND_API_KEY],
   },
   async (req, res) => {
     try {
@@ -570,9 +520,6 @@ exports.api = onRequest(
         return respond(res, 200, { products: result.docs.map(safeProduct) });
       }
       if (pathname.endsWith("/orders.php")) return await createOrder(req, res);
-      if (pathname.endsWith("/paymongo.php") && req.query.action === "create-intent") {
-        return await createPaymongoIntent(req, res);
-      }
       if (pathname.endsWith("/admin.php")) {
         return await adminRequest(req, res, String(req.query.action || ""));
       }

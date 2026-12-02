@@ -1,6 +1,6 @@
 # Firebase setup
 
-The application has been migrated in code to use Firebase Authentication and Cloud Firestore, with Cloud Storage and an HTTPS Function for image uploads and protected order/admin operations once deployed. MySQL is no longer used by the app. `database/laragon.sql` remains the source schema for the optional one-time migration.
+The application uses Firebase Authentication and Cloud Firestore. Checkout submits Cash-on-Delivery order requests directly to Firestore, so it works on the Spark plan without a payment processor or Cloud Function. Requests are not confirmed orders: review stock, final price, and delivery details manually in the Firestore `orderRequests` collection before accepting them. MySQL is no longer used by the app. `database/laragon.sql` remains the source schema for the optional one-time migration.
 
 ## Project setup
 
@@ -8,17 +8,16 @@ The Firebase project `nike-store-marvshehe-2026` is on the no-cost Spark plan. I
 
 1. Install dependencies with `npm install` and `npm --prefix functions install`.
 2. Run `npx firebase login`, then start local emulators with `npm run dev`. The app opens at `http://127.0.0.1:5000`; local Auth, Firestore, Functions, and Storage are isolated from production.
-3. Cloud Storage for Firebase and Cloud Functions require the Blaze pay-as-you-go plan. Billing has not been enabled, so the production Storage bucket and Functions API are not deployed. Do not upgrade or deploy these services without reviewing pricing and explicitly approving billing. The current browser app cannot upload product images or complete server-backed orders until those services are configured and deployed.
-4. After billing is approved and configured, set the Functions secrets below, then use `npm run deploy`.
+3. Cloud Storage for Firebase and Cloud Functions require the Blaze pay-as-you-go plan. Billing has not been enabled, so the production Storage bucket and Functions API are not deployed. Product image uploads and protected admin operations remain unavailable until those services are configured and deployed.
+4. Do not upgrade to Blaze unless you have reviewed the pricing and accepted possible charges. If you later deploy Functions for admin operations, set the Resend secret below first.
 
-The Functions API recalculates order totals from Firestore product prices, checks stock, requires Firebase ID tokens, and enforces administrator custom claims. Firestore and Storage client rules do not allow direct order/product writes. PayMongo and Resend secret keys are configured only as Firebase Functions secrets:
+The optional Functions API requires Firebase ID tokens and enforces administrator custom claims. Firestore rules deny direct writes to products and confirmed orders; they only allow active customers to create their own pending COD request. No payment is collected at request time. Resend credentials are only used by the optional Functions API:
 
 ```powershell
-npx firebase functions:secrets:set PAYMONGO_SECRET_KEY
 npx firebase functions:secrets:set RESEND_API_KEY
 ```
 
-Set `RESEND_SENDER_EMAIL` and `RESEND_SENDER_NAME` in a local `functions/.env.nike-store-marvshehe-2026` file. Use a verified Resend sender. Do not commit any secret values. COD receipts are sent after an order is saved; GCash receipts are sent after an administrator verifies payment and marks the order paid.
+Set `RESEND_SENDER_EMAIL` and `RESEND_SENDER_NAME` in a local `functions/.env.nike-store-marvshehe-2026` file. Use a verified Resend sender. Do not commit any secret values.
 
 ## Data migration
 
@@ -47,7 +46,7 @@ The account must already exist in Firebase Authentication. Sign out and back in 
 ## Store operations
 
 - The Customers section can suspend and reactivate customer accounts without deleting their profiles or order history.
-- Verify GCash payments in PayMongo before marking an order Paid. Order fulfillment can be updated separately.
+- Review COD requests in Firestore and contact the customer to confirm availability, final price, and delivery before accepting an order.
 - Reports support an inclusive creation-date range and CSV export. Imported daily-sales CSV files use `date,product_id,quantity,unit_price`, allow up to 1,000 rows/2 MB, and are idempotent.
 - Product image uploads accept JPG, PNG, WebP, or GIF up to 5 MB and are stored in Firebase Storage.
 - Theme preference and shopping cart remain in browser storage.
