@@ -3,7 +3,7 @@
    MANNBUNS ADMIN ORDERS
 ========================= */
 
-const ADMIN_UID = "5UHhJoVzm8bWr3XuKM9uCdTSm6m1";
+const ADMIN_UID = "tfL2wmVk7fV3kPkb5D28fLlaOKV2";
 
 // Elements
 const adminEmail = document.getElementById("adminEmail");

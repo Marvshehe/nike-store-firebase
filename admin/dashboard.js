@@ -4,7 +4,7 @@
 ========================= */
 
 // IMPORTANT: Only this UID is allowed to access the admin dashboard.
-const ADMIN_UID = "5UHhJoVzm8bWr3XuKM9uCdTSm6m1";
+const ADMIN_UID = "tfL2wmVk7fV3kPkb5D28fLlaOKV2";
 
 // HTML Elements
 const adminEmail = document.getElementById("adminEmail");
