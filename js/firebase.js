@@ -18,7 +18,7 @@ const db = firebase.firestore();
 const auth = firebase.auth();
 
 // Wait for an existing user or sign in anonymously
-const authReady = new Promise((resolve, reject) => {
+window.authReady = new Promise((resolve, reject) => {
   const unsubscribe = auth.onAuthStateChanged((user) => {
     unsubscribe();
 

@@ -533,7 +533,11 @@ async function sendOrderEmail(order) {
 async function saveOrderToFirestore(order) {
     try {
         // Wait until the customer is authenticated
-        const user = await authReady;
+        if (!window.authReady) {
+            throw new Error("Firebase authentication is not initialized. Reload the page and try again.");
+        }
+
+        const user = await window.authReady;
 
         if (!user) {
             throw new Error("Customer is not authenticated.");
