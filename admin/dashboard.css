@@ -1,6 +1,6 @@
 
 /* ==============================
-   MANNBUNS ADMIN DASHBOARD
+   NIKE FLUX ADMIN DASHBOARD
 ============================== */
 
 * {
@@ -11,8 +11,8 @@
 
 body {
     font-family: Arial, Helvetica, sans-serif;
-    background: #110d0a;
-    color: #f5eee8;
+    background: #f5f5f5;
+    color: #171717;
 }
 
 .admin-layout {
@@ -26,8 +26,8 @@ body {
 
 .sidebar {
     width: 250px;
-    background: #1c140e;
-    border-right: 1px solid #34251b;
+    background: #fff;
+    border-right: 1px solid #e5e7eb;
     padding: 30px 20px;
     display: flex;
     flex-direction: column;
@@ -42,11 +42,11 @@ body {
 }
 
 .brand span {
-    color: #ff8c32;
+    color: #737373;
 }
 
 .sidebar-label {
-    color: #ff8c32;
+    color: #737373;
     font-size: 10px;
     font-weight: bold;
     letter-spacing: 3px;
@@ -66,19 +66,19 @@ body {
     padding: 13px 15px;
     border-radius: 10px;
     text-decoration: none;
-    color: #b8a99d;
+    color: #525252;
     font-size: 14px;
     transition: 0.2s;
 }
 
 .nav-link:hover {
-    background: #2b1d14;
-    color: white;
+    background: #f3f4f6;
+    color: #111;
 }
 
 .nav-link.active {
-    background: linear-gradient(135deg, #ff9b45, #f36a16);
-    color: #1b1008;
+    background: #111;
+    color: #fff;
     font-weight: bold;
 }
 
@@ -135,7 +135,7 @@ body {
 }
 
 .topbar-label {
-    color: #ff8c32;
+    color: #737373;
     font-size: 10px;
     font-weight: bold;
     letter-spacing: 3px;
@@ -150,8 +150,8 @@ body {
     display: flex;
     align-items: center;
     gap: 12px;
-    background: #1c140e;
-    border: 1px solid #34251b;
+    background: #fff;
+    border: 1px solid #e5e7eb;
     padding: 10px 15px;
     border-radius: 12px;
 }
@@ -159,13 +159,13 @@ body {
 .profile-avatar {
     width: 40px;
     height: 40px;
-    background: linear-gradient(135deg, #ff9b45, #f36a16);
+    background: #111;
     border-radius: 50%;
     display: flex;
     justify-content: center;
     align-items: center;
     font-weight: bold;
-    color: #1b1008;
+    color: #fff;
 }
 
 .admin-profile strong {
@@ -176,7 +176,7 @@ body {
 
 .admin-profile small {
     display: block;
-    color: #a9988b;
+    color: #737373;
     font-size: 11px;
 }
 
@@ -194,7 +194,7 @@ body {
 }
 
 .welcome-section p {
-    color: #a9988b;
+    color: #737373;
     font-size: 14px;
 }
 
@@ -210,8 +210,8 @@ body {
 }
 
 .stat-card {
-    background: #1c140e;
-    border: 1px solid #34251b;
+    background: #fff;
+    border: 1px solid #e5e7eb;
     border-radius: 16px;
     padding: 24px;
     transition: 0.2s;
@@ -219,7 +219,7 @@ body {
 
 .stat-card:hover {
     transform: translateY(-3px);
-    border-color: #60402a;
+    border-color: #d4d4d4;
 }
 
 .stat-top {
@@ -242,30 +242,30 @@ body {
 }
 
 .stat-icon.orange {
-    background: rgba(255, 140, 50, 0.15);
-    color: #ff8c32;
+    background: #f4f4f5;
+    color: #111;
 }
 
 .stat-icon.green {
-    background: rgba(74, 222, 128, 0.12);
-    color: #4ade80;
+    background: #ecfdf3;
+    color: #15803d;
 }
 
 .stat-icon.yellow {
-    background: rgba(250, 204, 21, 0.12);
-    color: #facc15;
+    background: #fffbeb;
+    color: #a16207;
 }
 
 .stat-icon.blue {
-    background: rgba(96, 165, 250, 0.12);
-    color: #60a5fa;
+    background: #eff6ff;
+    color: #1d4ed8;
 }
 
 .stat-label {
     font-size: 10px;
     font-weight: bold;
     letter-spacing: 1px;
-    color: #a9988b;
+    color: #737373;
 }
 
 .stat-card h3 {
@@ -276,7 +276,7 @@ body {
 
 .stat-card p {
     font-size: 12px;
-    color: #a9988b;
+    color: #737373;
 }
 
 /* ==============================
@@ -284,8 +284,8 @@ body {
 ============================== */
 
 .orders-section {
-    background: #1c140e;
-    border: 1px solid #34251b;
+    background: #fff;
+    border: 1px solid #e5e7eb;
     border-radius: 16px;
     padding: 25px;
 }
@@ -305,14 +305,14 @@ body {
 
 .section-heading p {
     font-size: 13px;
-    color: #a9988b;
+    color: #737373;
 }
 
 .refresh-button {
     padding: 10px 16px;
-    border: 1px solid #49352a;
-    background: #25180f;
-    color: #ff8c32;
+    border: 1px solid #d4d4d4;
+    background: #fff;
+    color: #111;
     border-radius: 9px;
     cursor: pointer;
     font-weight: bold;
@@ -320,7 +320,7 @@ body {
 }
 
 .refresh-button:hover {
-    background: #352217;
+    background: #f5f5f5;
 }
 
 .table-wrapper {
@@ -335,13 +335,13 @@ table {
 }
 
 thead {
-    background: #25180f;
+    background: #fafafa;
 }
 
 th {
     padding: 15px;
     text-align: left;
-    color: #a9988b;
+    color: #737373;
     font-size: 10px;
     letter-spacing: 1px;
     white-space: nowrap;
@@ -349,17 +349,17 @@ th {
 
 td {
     padding: 16px 15px;
-    border-bottom: 1px solid #34251b;
+    border-bottom: 1px solid #e5e7eb;
     font-size: 13px;
 }
 
 tbody tr:hover {
-    background: rgba(255, 255, 255, 0.02);
+    background: #fafafa;
 }
 
 .loading-cell {
     text-align: center;
-    color: #a9988b;
+    color: #737373;
     padding: 35px;
 }
 
@@ -373,29 +373,29 @@ tbody tr:hover {
 }
 
 .status-pending {
-    background: rgba(250, 204, 21, 0.12);
-    color: #facc15;
+    background: #fffbeb;
+    color: #a16207;
 }
 
 .status-completed {
-    background: rgba(74, 222, 128, 0.12);
-    color: #4ade80;
+    background: #ecfdf3;
+    color: #15803d;
 }
 
 .status-preparing {
-    background: rgba(96, 165, 250, 0.12);
-    color: #60a5fa;
+    background: #eff6ff;
+    color: #1d4ed8;
 }
 
 .status-cancelled {
-    background: rgba(248, 113, 113, 0.12);
-    color: #f87171;
+    background: #fef2f2;
+    color: #b91c1c;
 }
 
 #dashboardMessage {
     margin-top: 15px;
     font-size: 13px;
-    color: #ff8c32;
+    color: #525252;
 }
 
 /* ==============================
@@ -404,7 +404,7 @@ tbody tr:hover {
 
 .dashboard-footer {
     text-align: center;
-    color: #756457;
+    color: #737373;
     font-size: 12px;
     padding: 30px 10px;
 }

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MannBuns | Reports</title>
+<title>NIKE FLUX | Reports</title>
 <link rel="stylesheet" href="dashboard.css">
 <style>
 *{box-sizing:border-box}
@@ -49,18 +49,34 @@ body{margin:0}
  .report-table th{background:#eee!important}
  .report-cards{grid-template-columns:repeat(4,1fr)}
 }
+@media screen{
+ body.reports-page{background:#f5f5f5;color:#171717}
+ .reports-page .report-header p,.reports-page .report-card .label,.reports-page .report-card .sub,.reports-page .empty,.reports-page .report-message{color:#737373}
+ .reports-page .report-filters label{color:#525252}
+ .reports-page .report-btn.primary,.reports-page .report-filters button{background:#111;color:#fff}
+ .reports-page .report-btn.secondary{background:#f5f5f5;color:#262626;border:1px solid #e5e7eb}
+ .reports-page .report-filters,.reports-page .report-card,.reports-page .report-section{background:#fff;border-color:#e5e7eb}
+ .reports-page .report-filters input{background:#fff;border-color:#d4d4d4;color:#171717}
+ .reports-page .report-card .value{color:#171717}
+ .reports-page .report-section h3{border-bottom-color:#e5e7eb;color:#171717}
+ .reports-page .report-table th,.reports-page .report-table td{border-bottom-color:#e5e7eb}
+ .reports-page .report-table th{background:#fafafa;color:#737373}
+ .reports-page .report-table td{color:#262626}
+ .reports-page .report-message.error{color:#b91c1c}
+ .reports-page .report-message.success{color:#15803d}
+}
 </style>
 </head>
-<body>
+<body class="reports-page">
 <div class="admin-layout">
 <aside class="sidebar">
-  <div class="brand">Mann<span>Buns</span></div>
+  <div class="brand">NIKE <span>FLUX</span></div>
   <div class="sidebar-label">ADMIN PANEL</div>
   <nav class="sidebar-nav">
     <a href="dashboard.html" class="nav-link"><span class="nav-icon">▦</span> Dashboard</a>
     <a href="orders.html" class="nav-link"><span class="nav-icon">▤</span> Orders</a>
     <a href="reports.html" class="nav-link active"><span class="nav-icon">▧</span> Reports</a>
-    <a href="products.html" class="nav-link"><span class="nav-icon">☰</span> Products</a>
+    <a href="products.html" class="nav-link"><span class="nav-icon">☰</span> Shoe Catalog</a>
   </nav>
   <div class="sidebar-bottom">
     <a href="../index.html" class="nav-link"><span class="nav-icon">↗</span> View Store</a>
@@ -70,12 +86,12 @@ body{margin:0}
 
 <main class="main-content">
 <header class="topbar">
-  <div><p class="topbar-label">MANNBUNS ADMIN</p><h1>Reports</h1></div>
+  <div><p class="topbar-label">NIKE FLUX ADMIN</p><h1>Reports</h1></div>
   <div class="admin-profile"><div class="profile-avatar">A</div><div><strong>Administrator</strong><small id="adminEmail">Loading...</small></div></div>
 </header>
 
 <section class="report-header">
-  <div><h2>Sales Reports</h2><p>Review order activity, completed sales, and product performance.</p></div>
+  <div><h2>Sales Reports</h2><p>Review order activity, completed sales, and shoe performance.</p></div>
   <div class="report-actions">
     <button class="report-btn secondary" id="exportBtn">Export CSV</button>
     <button class="report-btn primary" id="printBtn">Print Report</button>
@@ -97,9 +113,9 @@ body{margin:0}
 </section>
 
 <section class="report-section">
-  <h3>Best-Selling Products <small style="color:#b7a18d;font-weight:400">(completed orders)</small></h3>
+  <h3>Best-Selling Shoes <small style="color:#737373;font-weight:400">(completed orders)</small></h3>
   <div class="report-table-wrap"><table class="report-table">
-    <thead><tr><th>PRODUCT</th><th>QUANTITY SOLD</th><th>SALES</th></tr></thead>
+    <thead><tr><th>SHOE</th><th>QUANTITY SOLD</th><th>SALES</th></tr></thead>
     <tbody id="productSalesBody"><tr><td colspan="3" class="empty">Loading report...</td></tr></tbody>
   </table></div>
 </section>
@@ -112,7 +128,7 @@ body{margin:0}
   </table></div>
 </section>
 <div id="reportMessage" class="report-message"></div>
-<footer class="dashboard-footer">MannBuns Admin Panel · Reports</footer>
+<footer class="dashboard-footer">NIKE FLUX Admin · Reports</footer>
 </main>
 </div>
 
@@ -178,7 +194,7 @@ function renderReport(){
   }));
   const sorted=Object.entries(productMap).sort((a,b)=>b[1].qty-a[1].qty);
   const tbody=document.getElementById("productSalesBody");
-  tbody.innerHTML=sorted.length?sorted.map(([name,v])=>`<tr><td>${esc(name)}</td><td>${v.qty}</td><td>${money(v.sales)}</td></tr>`).join(""):`<tr><td colspan="3" class="empty">No completed product sales in this period.</td></tr>`;
+  tbody.innerHTML=sorted.length?sorted.map(([name,v])=>`<tr><td>${esc(name)}</td><td>${v.qty}</td><td>${money(v.sales)}</td></tr>`).join(""):`<tr><td colspan="3" class="empty">No completed shoe sales in this period.</td></tr>`;
 
   const ordersBody=document.getElementById("ordersReportBody");
   const sortedOrders=[...filteredOrders].sort((a,b)=>(orderDate(b)?.getTime()||0)-(orderDate(a)?.getTime()||0));
@@ -190,16 +206,16 @@ function exportCSV(){
   filteredOrders.forEach(o=>{
     rows.push([o.orderNumber||o.id||"",formatDate(o),o.status||"Pending",o.subtotal||0,o.delivery||0,o.total||0,(typeof o.payment==="string"?o.payment:(o.payment?.method||o.payment?.type||""))]);
   });
-  const productRows=[["Product","Quantity Sold","Sales"]];
+  const productRows=[["Shoe","Quantity Sold","Sales"]];
   const sales={};
   filteredOrders.filter(isCompleted).forEach(o=>itemArray(o).forEach(item=>{
     const n=itemName(item);sales[n]??={qty:0,sales:0};sales[n].qty+=itemQty(item);sales[n].sales+=itemQty(item)*itemPrice(item);
   }));
   Object.entries(sales).sort((a,b)=>b[1].qty-a[1].qty).forEach(([n,v])=>productRows.push([n,v.qty,v.sales]));
-  const content=[...rows,[],["BEST-SELLING PRODUCTS"],...productRows].map(row=>row.map(csvEscape).join(",")).join("\r\n");
+  const content=[...rows,[],["BEST-SELLING SHOES"],...productRows].map(row=>row.map(csvEscape).join(",")).join("\r\n");
   const blob=new Blob(["\uFEFF"+content],{type:"text/csv;charset=utf-8"});
   const url=URL.createObjectURL(blob);
-  const a=document.createElement("a");a.href=url;a.download="mannbuns-report.csv";a.click();URL.revokeObjectURL(url);
+  const a=document.createElement("a");a.href=url;a.download="nike-flux-report.csv";a.click();URL.revokeObjectURL(url);
 }
 document.getElementById("applyFilter").addEventListener("click",applyFilters);
 document.getElementById("resetFilter").addEventListener("click",()=>{

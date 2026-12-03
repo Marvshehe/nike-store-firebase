@@ -1,6 +1,6 @@
 
 /* =========================
-   MANNBUNS ADMIN ORDERS
+   NIKE FLUX ADMIN ORDERS
 ========================= */
 
 const ADMIN_UID = "tfL2wmVk7fV3kPkb5D28fLlaOKV2";
@@ -504,7 +504,7 @@ function openOrderDetails(orderId) {
 
         <div class="order-detail-section">
 
-            <h3>Ordered Items</h3>
+            <h3>Shoes in This Order</h3>
 
             ${itemsHTML || "<p>No items recorded.</p>"}
 
@@ -632,4 +632,4 @@ auth.onAuthStateChanged(async user => {
     await loadOrders();
 });
 
-console.log("MannBuns Orders script loaded!");
+console.log("NIKE FLUX Orders script loaded!");

@@ -1,16 +1,16 @@
 
 /* ==========================================
-   MANNBUNS - ORDERS PAGE REDESIGN
+   NIKE FLUX - ORDERS PAGE
 ========================================== */
 
 :root {
-    --orders-orange: #ff7a1a;
-    --orders-orange-hover: #ff963f;
-    --orders-bg: #100c09;
-    --orders-card: #1c130d;
-    --orders-border: #392719;
-    --orders-text: #f5eee8;
-    --orders-muted: #b7a18d;
+    --orders-orange: #111;
+    --orders-orange-hover: #333;
+    --orders-bg: #f5f5f5;
+    --orders-card: #fff;
+    --orders-border: #e5e7eb;
+    --orders-text: #171717;
+    --orders-muted: #737373;
 }
 
 /* ==========================================
@@ -149,7 +149,7 @@
     min-width: 40px;
     border-radius: 50%;
     background: var(--orders-orange);
-    color: #1b1008;
+    color: #fff;
     font-weight: 800;
 }
 
@@ -162,12 +162,12 @@
 }
 
 .orders-message-success {
-    color: #4ade80;
+    color: #15803d;
     padding: 10px 0;
 }
 
 .orders-message-error {
-    color: #f87171;
+    color: #b91c1c;
     padding: 10px 0;
 }
 
@@ -250,8 +250,8 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
-    background: #2b1b11;
-    border: 1px solid #603719;
+    background: #fff;
+    border: 1px solid #d4d4d4;
     border-radius: 9px;
     padding: 11px 16px;
     color: var(--orders-orange);
@@ -261,8 +261,8 @@
 }
 
 .refresh-button:hover {
-    background: #3a2415;
-    border-color: var(--orders-orange);
+    background: #f5f5f5;
+    border-color: #111;
 }
 
 /* ==========================================
@@ -317,20 +317,20 @@
 .orders-table td {
     padding: 15px 16px;
     text-align: left;
-    border-bottom: 1px solid #302117;
+    border-bottom: 1px solid #e5e7eb;
     white-space: nowrap;
 }
 
 .orders-table th {
-    background: #24170e;
-    color: #a9917e;
+    background: #fafafa;
+    color: #737373;
     font-size: 11px;
     letter-spacing: 1px;
     font-weight: 700;
 }
 
 .orders-table td {
-    color: #eee1d5;
+    color: #262626;
     font-size: 14px;
 }
 
@@ -339,7 +339,7 @@
 }
 
 .orders-table tbody tr:hover {
-    background: rgba(255, 122, 26, 0.04);
+    background: #fafafa;
 }
 
 .orders-table tbody tr:last-child td {
@@ -363,7 +363,7 @@
 .orders-table button {
     padding: 9px 14px;
     background: var(--orders-orange);
-    color: #1b1008;
+    color: #fff;
     border: none;
     border-radius: 8px;
     font-weight: 700;
@@ -393,7 +393,7 @@
 .view-order-button {
     padding: 9px 14px;
     background: var(--orders-orange);
-    color: #1b1008;
+    color: #fff;
     border: none;
     border-radius: 8px;
     font-weight: 700;
@@ -424,33 +424,33 @@
 }
 
 .status-pending {
-    background: rgba(234, 179, 8, 0.12);
-    color: #eab308;
+    background: #fffbeb;
+    color: #a16207;
 }
 
 .status-preparing {
-    background: rgba(249, 115, 22, 0.12);
-    color: #fb923c;
+    background: #fff7ed;
+    color: #c2410c;
 }
 
 .status-delivering {
-    background: rgba(59, 130, 246, 0.12);
-    color: #60a5fa;
+    background: #eff6ff;
+    color: #1d4ed8;
 }
 
 .status-completed {
-    background: rgba(34, 197, 94, 0.12);
-    color: #4ade80;
+    background: #ecfdf3;
+    color: #15803d;
 }
 
 .status-cancelled {
-    background: rgba(239, 68, 68, 0.12);
-    color: #f87171;
+    background: #fef2f2;
+    color: #b91c1c;
 }
 
 .status-default {
-    background: rgba(148, 163, 184, 0.12);
-    color: #cbd5e1;
+    background: #f1f5f9;
+    color: #475569;
 }
 
 /* ==========================================
@@ -462,7 +462,7 @@
     position: fixed;
     inset: 0;
     z-index: 9999;
-    background: rgba(0, 0, 0, 0.78);
+    background: rgba(15, 23, 42, 0.4);
     backdrop-filter: blur(4px);
     align-items: center;
     justify-content: center;
@@ -478,12 +478,12 @@
     max-width: 650px;
     max-height: 85vh;
     overflow-y: auto;
-    background: #1c130d;
+    background: #fff;
     border: 1px solid var(--orders-border);
     border-radius: 18px;
     padding: 28px;
     color: var(--orders-text);
-    box-shadow: 0 25px 80px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 24px 70px rgba(15, 23, 42, 0.18);
     box-sizing: border-box;
 }
 
@@ -505,7 +505,7 @@
 .close-modal {
     width: 38px;
     height: 38px;
-    background: #2b1b11;
+    background: #f5f5f5;
     border: 1px solid var(--orders-border);
     border-radius: 10px;
     color: var(--orders-text);
@@ -515,8 +515,8 @@
 }
 
 .close-modal:hover {
-    background: var(--orders-orange);
-    color: #1b1008;
+    background: #111;
+    color: #fff;
 }
 
 .order-detail-section {
@@ -534,7 +534,7 @@
     justify-content: space-between;
     gap: 20px;
     padding: 10px 0;
-    border-bottom: 1px solid #302117;
+    border-bottom: 1px solid #e5e7eb;
     font-size: 14px;
 }
 
@@ -548,8 +548,8 @@
 }
 
 .order-detail-item {
-    background: #24170e;
-    border: 1px solid #302117;
+    background: #fafafa;
+    border: 1px solid #e5e7eb;
     border-radius: 10px;
     padding: 14px;
     margin-bottom: 10px;
@@ -697,21 +697,21 @@
     box-sizing: border-box;
     width: 100%;
     padding: 11px 14px 11px 40px;
-    background: #100c09;
-    border: 1px solid #392719;
+    background: #fff;
+    border: 1px solid #d4d4d4;
     border-radius: 9px;
-    color: #f5eee8;
+    color: #171717;
     outline: none;
     font-size: 14px;
 }
 
 .orders-search-wrapper input::placeholder {
-    color: #8f7865;
+    color: #a3a3a3;
 }
 
 .orders-search-wrapper input:focus {
-    border-color: #ff7a1a;
-    box-shadow: 0 0 0 2px rgba(255, 122, 26, 0.1);
+    border-color: #111;
+    box-shadow: 0 0 0 2px rgba(17, 17, 17, 0.08);
 }
 
 .orders-search-icon {
@@ -719,7 +719,7 @@
     left: 14px;
     top: 50%;
     transform: translateY(-50%);
-    color: #b7a18d;
+    color: #737373;
     font-size: 20px;
     pointer-events: none;
 }
@@ -731,22 +731,22 @@
 }
 
 .orders-filter-wrapper label {
-    color: #b7a18d;
+    color: #737373;
     font-size: 13px;
     font-weight: 600;
 }
 
 .orders-filter-wrapper select {
     padding: 11px 14px;
-    background: #100c09;
-    border: 1px solid #392719;
+    background: #fff;
+    border: 1px solid #d4d4d4;
     border-radius: 9px;
-    color: #f5eee8;
+    color: #171717;
     outline: none;
 }
 
 .orders-filter-wrapper select:focus {
-    border-color: #ff7a1a;
+    border-color: #111;
 }
 
 @media (max-width: 768px) {

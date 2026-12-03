@@ -1,6 +1,6 @@
 
 /* =========================
-   MANNBUNS ADMIN DASHBOARD
+   NIKE FLUX ADMIN DASHBOARD
 ========================= */
 
 // IMPORTANT: Only this UID is allowed to access the admin dashboard.

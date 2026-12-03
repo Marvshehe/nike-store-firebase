@@ -1,6 +1,6 @@
 
 /* =========================
-   MANNBUNS ADMIN LOGIN
+   NIKE FLUX ADMIN LOGIN
 ========================= */
 
 const adminLoginForm = document.getElementById("adminLoginForm");
