@@ -1,12 +1,11 @@
 
 const firebaseConfig = {
-  apiKey: "AIzaSyCODljYJ772LSpAu-oIsl2gsKOsTlKRCLQ",
-  authDomain: "mannbuns.firebaseapp.com",
-  projectId: "mannbuns",
-  storageBucket: "mannbuns.firebasestorage.app",
-  messagingSenderId: "618115893903",
-  appId: "1:618115893903:web:53db0e96b01968f507befa",
-  measurementId: "G-0PQkSH7YHNP"
+  apiKey: "AIzaSyCy9qjKqlkXId0ckZ7tpgB7KCVV7OscmbU",
+  authDomain: "nike-store-marvshehe-2026.firebaseapp.com",
+  projectId: "nike-store-marvshehe-2026",
+  storageBucket: "nike-store-marvshehe-2026.firebasestorage.app",
+  messagingSenderId: "61230316715",
+  appId: "1:61230316715:web:c81bb166cd8aeacd6c0bee"
 };
 
 // Initialize Firebase
