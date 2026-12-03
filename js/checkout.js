@@ -377,7 +377,7 @@ function generateOrderNumber() {
         );
 
 
-    return `BB-${randomNumber}`;
+    return `NF-${randomNumber}`;
 
 }
 
