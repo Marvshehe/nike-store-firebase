@@ -25,13 +25,13 @@ const DELIVERY_FEE = 49;
 ========================= */
 
 const EMAILJS_SERVICE_ID =
-    "service_26orz7m";
+    "service_fge76aj";
 
 const EMAILJS_TEMPLATE_ID =
-    "template_adspl78";
+    "template_h6d6agg";
 
 const EMAILJS_PUBLIC_KEY =
-    "YEQqZ1YPyOb-ClNqF";
+    "ssV6XaTWuzvo9_HJW";
 
 
 /* =========================
