@@ -727,92 +727,41 @@ if (checkoutForm) {
             };
 
 
-            /* =========================
-               SEND EMAIL FIRST
-            ========================= */
+            /* Save the order before attempting email delivery. */
+            try {
+                console.log("Saving order to Firebase...");
+                await saveOrderToFirestore(order);
+                console.log("Order successfully saved to Firebase!");
+            } catch (error) {
+                console.error("FIRESTORE SAVE ERROR:", error);
+                alert(
+                    "The order could not be saved to Firebase. Please try again.\n\n" +
+                    error.message
+                );
+
+                if (placeOrderButton) {
+                    placeOrderButton.disabled = false;
+                    placeOrderButton.textContent = "Try Again";
+                }
+
+                return;
+            }
 
             try {
-
-                console.log(
-                    "Sending order confirmation email..."
-                );
-
-
-                await sendOrderEmail(
-                    order
-                );
-
-
-                console.log(
-                    "Order email sent successfully!"
-                );
-
+                console.log("Sending order confirmation email...");
+                await sendOrderEmail(order);
+                console.log("Order email sent successfully!");
             } catch (error) {
-
-                console.error(
-                    "EMAIL ERROR:",
-                    error
-                );
-
-
+                console.error("EMAIL ERROR:", error);
                 alert(
-                    "EMAIL FAILED!\n\n" +
+                    "Your order was saved, but the confirmation email could not be sent.\n\n" +
                     (
                         error.text ||
                         error.message ||
                         "Unknown EmailJS error"
                     )
                 );
-
-
-                /* Re-enable button */
-
-                if (placeOrderButton) {
-
-                    placeOrderButton.disabled =
-                        false;
-
-                    placeOrderButton.textContent =
-                        "Try Again";
-
-                }
-
-
-                /* STOP ORDER */
-
-                return;
-
             }
-
-/* =========================
-   SAVE ORDER TO FIRESTORE
-========================= */
-
-try {
-
-    console.log("Saving order to Firebase...");
-
-    await saveOrderToFirestore(order);
-
-    console.log("Order successfully saved to Firebase!");
-
-} catch (error) {
-
-    console.error("FIRESTORE SAVE ERROR:", error);
-
-    alert(
-        "Your email was sent, but the order could not be saved to Firebase.\n\n" +
-        error.message
-    );
-
-    if (placeOrderButton) {
-        placeOrderButton.disabled = false;
-        placeOrderButton.textContent = "Try Again";
-    }
-
-    return;
-
-}
 
 
 
