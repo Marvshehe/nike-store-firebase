@@ -1,0 +1,167 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MannBuns Admin Dashboard</title>
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+
+    <div class="admin-layout">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="brand">Mann<span>Buns</span></div>
+            <div class="sidebar-label">ADMIN PANEL</div>
+
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-link active">
+                    <span class="nav-icon">▦</span> Dashboard
+                </a>
+
+                <a href="orders.html" class="nav-link" id="ordersNav">
+                    <span class="nav-icon">▤</span> Orders
+                </a>
+
+                <a href="reports.html" class="nav-link" id="reportsNav">
+                    <span class="nav-icon">▧</span> Reports
+                </a>
+
+                <a href="products.html" class="nav-link" id="productsNav">
+                    <span class="nav-icon">☰</span> Products
+                </a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <a href="../index.html" class="nav-link">
+                    <span class="nav-icon">↗</span> View Store
+                </a>
+
+                <button id="logoutButton" class="logout-button">
+                    <span class="nav-icon">⇥</span> Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <header class="topbar">
+                <div>
+                    <p class="topbar-label">MANNBUNS ADMIN</p>
+                    <h1>Dashboard</h1>
+                </div>
+
+                <div class="admin-profile">
+                    <div class="profile-avatar">A</div>
+                    <div>
+                        <strong>Administrator</strong>
+                        <small id="adminEmail">Loading...</small>
+                    </div>
+                </div>
+            </header>
+
+            <section class="welcome-section">
+                <h2>Welcome back! 👋</h2>
+                <p>Here's what's happening with your burger store.</p>
+            </section>
+
+            <!-- STAT CARDS -->
+            <section class="stats-grid">
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span class="stat-icon orange">▤</span>
+                        <span class="stat-label">ALL ORDERS</span>
+                    </div>
+                    <h3 id="totalOrders">0</h3>
+                    <p>Total orders recorded</p>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span class="stat-icon green">₱</span>
+                        <span class="stat-label">TOTAL SALES</span>
+                    </div>
+                    <h3 id="totalSales">₱0.00</h3>
+                    <p>Recorded order revenue</p>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span class="stat-icon yellow">◷</span>
+                        <span class="stat-label">PENDING</span>
+                    </div>
+                    <h3 id="pendingOrders">0</h3>
+                    <p>Orders awaiting processing</p>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span class="stat-icon blue">✓</span>
+                        <span class="stat-label">COMPLETED</span>
+                    </div>
+                    <h3 id="completedOrders">0</h3>
+                    <p>Completed orders</p>
+                </div>
+
+            </section>
+
+            <!-- RECENT ORDERS -->
+            <section class="orders-section">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Recent Orders</h2>
+                        <p>Latest orders received by MannBuns</p>
+                    </div>
+
+                    <button class="refresh-button" id="refreshButton">
+                        ↻ Refresh
+                    </button>
+                </div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ORDER ID</th>
+                                <th>CUSTOMER</th>
+                                <th>TOTAL</th>
+                                <th>STATUS</th>
+                                <th>DATE</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="ordersTableBody">
+                            <tr>
+                                <td colspan="5" class="loading-cell">
+                                    Loading orders...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <p id="dashboardMessage"></p>
+
+            </section>
+
+            <footer class="dashboard-footer">
+                MannBuns Admin Panel · Order Management
+            </footer>
+
+        </main>
+    </div>
+
+    <!-- FIREBASE SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="firebase-admin.js"></script>
+    <script src="dashboard.js"></script>
+
+</body>
+</html>

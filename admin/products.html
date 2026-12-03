@@ -1,0 +1,1047 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MannBuns | Product Management</title>
+
+<link rel="stylesheet" href="dashboard.css">
+
+<style>
+/* =========================
+   PRODUCT MANAGEMENT
+========================= */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+}
+
+.main-content {
+    min-width: 0;
+}
+
+.products-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 30px;
+}
+
+.products-header h1 {
+    margin: 0 0 8px;
+}
+
+.products-header p {
+    color: #b7a18d;
+    margin: 0;
+}
+
+.add-product-btn {
+    padding: 13px 20px;
+    background: #ff7a1a;
+    border: none;
+    border-radius: 10px;
+    color: #1b1008;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.add-product-btn:hover {
+    background: #ff963f;
+}
+
+.products-container {
+    background: #1c130d;
+    border: 1px solid #392719;
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+.products-toolbar {
+    padding: 20px;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.products-toolbar input,
+.products-toolbar select {
+    padding: 11px 14px;
+    background: #120c08;
+    border: 1px solid #392719;
+    border-radius: 8px;
+    color: #f5eee8;
+    outline: none;
+}
+
+.products-toolbar input {
+    flex: 1;
+    min-width: 200px;
+}
+
+.products-toolbar input:focus,
+.products-toolbar select:focus {
+    border-color: #ff7a1a;
+}
+
+.products-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.products-table {
+    width: 100%;
+    min-width: 850px;
+    border-collapse: collapse;
+}
+
+.products-table th,
+.products-table td {
+    padding: 16px;
+    border-bottom: 1px solid #302117;
+    text-align: left;
+}
+
+.products-table th {
+    background: #24170e;
+    color: #a9917e;
+    font-size: 12px;
+    letter-spacing: 1px;
+}
+
+.products-table td {
+    color: #eee1d5;
+    font-size: 14px;
+}
+
+.product-thumbnail {
+    width: 65px;
+    height: 65px;
+    object-fit: cover;
+    border-radius: 10px;
+    background: #302117;
+}
+
+.product-name {
+    font-weight: 800;
+}
+
+.product-category {
+    color: #b7a18d;
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+.product-status {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.available {
+    background: rgba(34,197,94,.12);
+    color: #4ade80;
+}
+
+.sold-out {
+    background: rgba(239,68,68,.12);
+    color: #f87171;
+}
+
+.product-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.product-actions button {
+    border: none;
+    border-radius: 7px;
+    padding: 8px 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.edit-btn {
+    background: #ff7a1a;
+    color: #1b1008;
+}
+
+.delete-btn {
+    background: #392019;
+    color: #f87171;
+}
+
+.edit-btn:hover {
+    background: #ff963f;
+}
+
+.delete-btn:hover {
+    background: #512b20;
+}
+
+.products-message {
+    padding: 18px 20px;
+    color: #b7a18d;
+}
+
+.products-message.error {
+    color: #f87171;
+}
+
+.products-message.success {
+    color: #4ade80;
+}
+
+/* =========================
+   PRODUCT MODAL
+========================= */
+
+.product-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(0,0,0,.8);
+    backdrop-filter: blur(4px);
+}
+
+.product-modal.show {
+    display: flex;
+}
+
+.product-modal-content {
+    width: 100%;
+    max-width: 650px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 28px;
+    background: #1c130d;
+    border: 1px solid #392719;
+    border-radius: 18px;
+    color: #f5eee8;
+}
+
+.product-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+.product-modal-header h2 {
+    margin: 0;
+}
+
+.close-product-modal {
+    background: #2b1b11;
+    border: 1px solid #392719;
+    color: white;
+    border-radius: 8px;
+    width: 38px;
+    height: 38px;
+    font-size: 22px;
+    cursor: pointer;
+}
+
+.product-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.form-group.full {
+    grid-column: 1 / -1;
+}
+
+.form-group label {
+    color: #b7a18d;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 12px;
+    background: #120c08;
+    border: 1px solid #392719;
+    border-radius: 8px;
+    color: #f5eee8;
+    font: inherit;
+    outline: none;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    border-color: #ff7a1a;
+}
+
+.form-group textarea {
+    resize: vertical;
+    min-height: 90px;
+}
+
+.form-group input[type="checkbox"] {
+    width: auto;
+    accent-color: #ff7a1a;
+}
+
+.form-checkbox {
+    flex-direction: row;
+    align-items: center;
+}
+
+.form-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+    margin-top: 10px;
+}
+
+.cancel-btn {
+    padding: 12px 18px;
+    background: #392719;
+    color: #f5eee8;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.save-product-btn {
+    padding: 12px 20px;
+    background: #ff7a1a;
+    color: #1b1008;
+    border: none;
+    border-radius: 8px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.save-product-btn:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+@media(max-width:600px) {
+    .product-form {
+        grid-template-columns: 1fr;
+    }
+
+    .form-group.full,
+    .form-actions {
+        grid-column: auto;
+    }
+
+    .product-modal-content {
+        padding: 20px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="admin-layout">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+
+    <div class="brand">Mann<span>Buns</span></div>
+    <div class="sidebar-label">ADMIN PANEL</div>
+
+    <nav class="sidebar-nav">
+
+        <a href="dashboard.html" class="nav-link">
+            <span class="nav-icon">▦</span> Dashboard
+        </a>
+
+        <a href="orders.html" class="nav-link">
+            <span class="nav-icon">▤</span> Orders
+        </a>
+
+        <a href="reports.html" class="nav-link" id="reportsNav">
+            <span class="nav-icon">▧</span> Reports
+        </a>
+
+        <a href="products.html" class="nav-link active">
+            <span class="nav-icon">☰</span> Products
+        </a>
+
+    </nav>
+
+    <div class="sidebar-bottom">
+
+        <a href="../index.html" class="nav-link">
+            <span class="nav-icon">↗</span> View Store
+        </a>
+
+        <button id="logoutButton" class="logout-button">
+            <span class="nav-icon">⇥</span> Logout
+        </button>
+
+    </div>
+
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="main-content">
+
+    <header class="topbar">
+
+        <div>
+            <p class="topbar-label">MANNBUNS ADMIN</p>
+            <h1>Products</h1>
+        </div>
+
+        <div class="admin-profile">
+            <div class="profile-avatar">A</div>
+            <div>
+                <strong>Administrator</strong>
+                <small id="adminEmail">Loading...</small>
+            </div>
+        </div>
+
+    </header>
+
+    <section class="products-header">
+
+        <div>
+            <h1>Product Management</h1>
+            <p>Add, edit, remove, and manage your burger menu.</p>
+        </div>
+
+        <button class="add-product-btn" id="addProductBtn">
+            + Add Product
+        </button>
+
+    </section>
+
+    <!-- PRODUCTS TABLE -->
+    <section class="products-container">
+
+        <div class="products-toolbar">
+
+            <input
+                type="search"
+                id="searchProducts"
+                placeholder="Search products..."
+            >
+
+            <select id="categoryFilter">
+                <option value="all">All Categories</option>
+                <option value="smash">Smash Burgers</option>
+                <option value="chicken">Chicken</option>
+                <option value="classic">Classics</option>
+                <option value="plant">Plant-Based</option>
+            </select>
+
+        </div>
+
+        <div class="products-table-wrapper">
+
+            <table class="products-table">
+
+                <thead>
+                    <tr>
+                        <th>IMAGE</th>
+                        <th>PRODUCT</th>
+                        <th>PRICE</th>
+                        <th>STATUS</th>
+                        <th>ACTIONS</th>
+                    </tr>
+                </thead>
+
+                <tbody id="productsTableBody">
+
+                    <tr>
+                        <td colspan="5" class="products-message">
+                            Loading products...
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div id="productsMessage" class="products-message"></div>
+
+    </section>
+
+    <footer class="dashboard-footer">
+        MannBuns Admin Panel · Product Management
+    </footer>
+
+</main>
+</div>
+
+<!-- PRODUCT MODAL -->
+<div class="product-modal" id="productModal">
+
+    <div class="product-modal-content">
+
+        <div class="product-modal-header">
+
+            <h2 id="modalTitle">Add Product</h2>
+
+            <button
+                class="close-product-modal"
+                id="closeProductModal"
+                type="button"
+            >×</button>
+
+        </div>
+
+        <form id="productForm" class="product-form">
+
+            <input type="hidden" id="productId">
+
+            <div class="form-group">
+                <label for="productName">Product Name *</label>
+                <input id="productName" required maxlength="100">
+            </div>
+
+            <div class="form-group">
+                <label for="productPrice">Price (₱) *</label>
+                <input id="productPrice" type="number" min="0" step="0.01" required>
+            </div>
+
+            <div class="form-group">
+                <label for="productCategory">Category *</label>
+                <select id="productCategory" required>
+                    <option value="">Choose category</option>
+                    <option value="smash">Smash Burgers</option>
+                    <option value="chicken">Chicken</option>
+                    <option value="classic">Classics</option>
+                    <option value="plant">Plant-Based</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="productNumber">Menu Number</label>
+                <input id="productNumber" placeholder="e.g. 01">
+            </div>
+
+            <div class="form-group">
+                <label for="productTag">Product Tag</label>
+                <input id="productTag" placeholder="e.g. BEST SELLER">
+            </div>
+
+            <div class="form-group full">
+                <label for="productImage">Image URL or local filename *</label>
+                <input id="productImage" type="text" placeholder="images/bacon_smash_burger.webp or https://..." required>
+            </div>
+
+            <div class="form-group full">
+                <label for="productDescription">Description *</label>
+                <textarea id="productDescription" required></textarea>
+            </div>
+
+            <div class="form-group full form-checkbox">
+                <input type="checkbox" id="productAvailable" checked>
+                <label for="productAvailable">Product is available</label>
+            </div>
+
+            <div class="form-actions">
+
+                <button
+                    type="button"
+                    class="cancel-btn"
+                    id="cancelProductBtn"
+                >
+                    Cancel
+                </button>
+
+                <button
+                    type="submit"
+                    class="save-product-btn"
+                    id="saveProductBtn"
+                >
+                    Save Product
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<!-- FIREBASE -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="firebase-admin.js"></script>
+
+<script>
+/* =========================
+   PRODUCT MANAGEMENT LOGIC
+========================= */
+
+const productTable = document.getElementById("productsTableBody");
+const productModal = document.getElementById("productModal");
+const productForm = document.getElementById("productForm");
+const productMessage = document.getElementById("productsMessage");
+
+let productList = [];
+let editingProduct = null;
+
+const ADMIN_UID = "5UHhJoVzm8bWr3XuKM9uCdTSm6m1";
+
+function showMessage(message, type = "") {
+    productMessage.textContent = message;
+    productMessage.className = "products-message " + type;
+}
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    }[char]));
+}
+
+// Converts a stored root-relative image path into the path used by admin/products.html.
+// External URLs are left unchanged. Local images are stored as images/filename.webp.
+function resolveProductImage(image) {
+    const value = String(image || "").trim();
+    if (!value) return "";
+    if (/^(https?:|data:|blob:)/i.test(value)) return value;
+
+    let localPath = value.replace(/^\.\//, "").replace(/^\//, "");
+    if (!localPath.startsWith("images/")) {
+        localPath = "images/" + localPath.replace(/^\.\.\//, "");
+    }
+    return "../" + localPath;
+}
+
+// Store local image paths consistently relative to the project root.
+function normalizeProductImage(image) {
+    const value = String(image || "").trim();
+    if (/^(https?:|data:|blob:)/i.test(value)) return value;
+
+    let localPath = value.replace(/^\.\//, "").replace(/^\//, "");
+    localPath = localPath.replace(/^\.\.\//, "");
+    if (!localPath.startsWith("images/")) {
+        localPath = "images/" + localPath;
+    }
+    return localPath;
+}
+
+/* =========================
+   LOAD PRODUCTS
+========================= */
+
+async function loadProducts() {
+
+    productTable.innerHTML = `
+        <tr>
+            <td colspan="5" class="products-message">
+                Loading products...
+            </td>
+        </tr>
+    `;
+
+    try {
+
+        const snapshot = await db.collection("products").get();
+
+        productList = snapshot.docs.map(doc => ({
+            id: doc.id,
+            ...doc.data()
+        }));
+
+        productList.sort((a, b) =>
+            String(a.name || "").localeCompare(String(b.name || ""))
+        );
+
+        displayProducts();
+
+        showMessage(`${productList.length} products loaded.`);
+
+    } catch (error) {
+
+        console.error("Error loading products:", error);
+
+        productTable.innerHTML = `
+            <tr>
+                <td colspan="5" class="products-message">
+                    Unable to load products.
+                </td>
+            </tr>
+        `;
+
+        showMessage(error.message, "error");
+
+    }
+}
+
+/* =========================
+   DISPLAY PRODUCTS
+========================= */
+
+function displayProducts() {
+
+    const searchTerm = document.getElementById("searchProducts")
+        .value.toLowerCase().trim();
+
+    const selectedCategory = document.getElementById("categoryFilter").value;
+
+    const filtered = productList.filter(product => {
+
+        const matchesSearch =
+            String(product.name || "").toLowerCase().includes(searchTerm);
+
+        const matchesCategory =
+            selectedCategory === "all" ||
+            product.category === selectedCategory;
+
+        return matchesSearch && matchesCategory;
+
+    });
+
+    if (!filtered.length) {
+
+        productTable.innerHTML = `
+            <tr>
+                <td colspan="5" class="products-message">
+                    No products found.
+                </td>
+            </tr>
+        `;
+
+        return;
+    }
+
+    productTable.innerHTML = filtered.map(product => {
+
+        const isAvailable = product.available !== false;
+
+        return `
+            <tr>
+
+                <td>
+                    <img
+                        class="product-thumbnail"
+                        src="${escapeHTML(resolveProductImage(product.image))}"
+                        alt="${escapeHTML(product.name || "Product")}"
+                        onerror="this.style.display='none'"
+                    >
+                </td>
+
+                <td>
+                    <div class="product-name">
+                        ${escapeHTML(product.name)}
+                    </div>
+
+                    <div class="product-category">
+                        ${escapeHTML(product.category || "")}
+                    </div>
+                </td>
+
+                <td>₱${Number(product.price || 0).toFixed(2)}</td>
+
+                <td>
+                    <span class="product-status ${isAvailable ? "available" : "sold-out"}">
+                        ${isAvailable ? "Available" : "Sold Out"}
+                    </span>
+                </td>
+
+                <td>
+                    <div class="product-actions">
+
+                        <button
+                            class="edit-btn"
+                            data-action="edit"
+                            data-id="${escapeHTML(product.id)}"
+                        >
+                            Edit
+                        </button>
+
+                        <button
+                            class="delete-btn"
+                            data-action="delete"
+                            data-id="${escapeHTML(product.id)}"
+                        >
+                            Delete
+                        </button>
+
+                    </div>
+                </td>
+
+            </tr>
+        `;
+
+    }).join("");
+
+}
+
+/* =========================
+   OPEN MODAL
+========================= */
+
+function openModal(product = null) {
+
+    editingProduct = product;
+
+    productForm.reset();
+
+    document.getElementById("productId").value =
+        product ? product.id : "";
+
+    document.getElementById("modalTitle").textContent =
+        product ? "Edit Product" : "Add Product";
+
+    document.getElementById("saveProductBtn").textContent =
+        product ? "Update Product" : "Save Product";
+
+    document.getElementById("productName").value =
+        product?.name || "";
+
+    document.getElementById("productPrice").value =
+        product?.price ?? "";
+
+    document.getElementById("productCategory").value =
+        product?.category || "";
+
+    document.getElementById("productNumber").value =
+        product?.number || "";
+
+    document.getElementById("productTag").value =
+        product?.tag || "";
+
+    document.getElementById("productImage").value =
+        product?.image || "";
+
+    document.getElementById("productDescription").value =
+        product?.description || "";
+
+    document.getElementById("productAvailable").checked =
+        product ? product.available !== false : true;
+
+    productModal.classList.add("show");
+
+}
+
+function closeModal() {
+    productModal.classList.remove("show");
+    editingProduct = null;
+}
+
+/* =========================
+   SAVE PRODUCT
+========================= */
+
+productForm.addEventListener("submit", async (event) => {
+
+    event.preventDefault();
+
+    const saveButton = document.getElementById("saveProductBtn");
+    saveButton.disabled = true;
+
+    const productData = {
+
+        name: document.getElementById("productName").value.trim(),
+
+        price: Number(document.getElementById("productPrice").value),
+
+        category: document.getElementById("productCategory").value,
+
+        number: document.getElementById("productNumber").value.trim(),
+
+        tag: document.getElementById("productTag").value.trim(),
+
+        image: normalizeProductImage(document.getElementById("productImage").value),
+
+        description: document.getElementById("productDescription").value.trim(),
+
+        available: document.getElementById("productAvailable").checked,
+
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+
+    };
+
+    try {
+
+        if (editingProduct) {
+
+            await db.collection("products")
+                .doc(editingProduct.id)
+                .update(productData);
+
+            showMessage("Product updated successfully!", "success");
+
+        } else {
+
+            productData.createdAt =
+                firebase.firestore.FieldValue.serverTimestamp();
+
+            await db.collection("products")
+                .add(productData);
+
+            showMessage("Product added successfully!", "success");
+
+        }
+
+        closeModal();
+        await loadProducts();
+
+    } catch (error) {
+
+        console.error("Error saving product:", error);
+
+        alert("Unable to save product: " + error.message);
+
+    } finally {
+
+        saveButton.disabled = false;
+
+    }
+
+});
+
+/* =========================
+   EDIT / DELETE ACTIONS
+========================= */
+
+productTable.addEventListener("click", async (event) => {
+
+    const button = event.target.closest("button[data-action]");
+
+    if (!button) return;
+
+    const id = button.dataset.id;
+
+    const product = productList.find(item => item.id === id);
+
+    if (!product) return;
+
+    if (button.dataset.action === "edit") {
+
+        openModal(product);
+
+    }
+
+    if (button.dataset.action === "delete") {
+
+        const confirmed = confirm(
+            `Are you sure you want to delete "${product.name}"?`
+        );
+
+        if (!confirmed) return;
+
+        try {
+
+            await db.collection("products").doc(id).delete();
+
+            showMessage("Product deleted successfully!", "success");
+
+            await loadProducts();
+
+        } catch (error) {
+
+            console.error("Error deleting product:", error);
+
+            alert("Unable to delete product: " + error.message);
+
+        }
+
+    }
+
+});
+
+/* =========================
+   EVENTS
+========================= */
+
+document.getElementById("addProductBtn")
+    .addEventListener("click", () => openModal());
+
+document.getElementById("closeProductModal")
+    .addEventListener("click", closeModal);
+
+document.getElementById("cancelProductBtn")
+    .addEventListener("click", closeModal);
+
+productModal.addEventListener("click", event => {
+    if (event.target === productModal) closeModal();
+});
+
+document.getElementById("searchProducts")
+    .addEventListener("input", displayProducts);
+
+document.getElementById("categoryFilter")
+    .addEventListener("change", displayProducts);
+
+document.getElementById("logoutButton")
+    .addEventListener("click", async () => {
+
+        try {
+            await auth.signOut();
+            window.location.href = "login.html";
+        } catch (error) {
+            alert("Logout failed: " + error.message);
+        }
+
+    });
+
+/* =========================
+   ADMIN AUTH CHECK
+========================= */
+
+auth.onAuthStateChanged(async user => {
+
+    if (!user) {
+
+        window.location.href = "login.html";
+        return;
+
+    }
+
+    if (user.uid !== ADMIN_UID) {
+
+        alert("Access denied. Admin only.");
+
+        await auth.signOut();
+
+        window.location.href = "login.html";
+        return;
+
+    }
+
+    document.getElementById("adminEmail").textContent =
+        user.email || "Administrator";
+
+    await loadProducts();
+
+});
+
+</script>
+
+</body>
+</html>

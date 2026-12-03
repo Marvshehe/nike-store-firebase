@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MannBuns | Reports</title>
+<link rel="stylesheet" href="dashboard.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0}
+.main-content{min-width:0}
+.report-header{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:24px}
+.report-header h2{margin:0 0 8px}
+.report-header p{margin:0;color:#b7a18d}
+.report-actions{display:flex;gap:10px;flex-wrap:wrap}
+.report-btn{padding:11px 16px;border:0;border-radius:9px;font-weight:800;cursor:pointer}
+.report-btn.primary{background:#ff7a1a;color:#1b1008}
+.report-btn.secondary{background:#392719;color:#f5eee8}
+.report-btn:hover{filter:brightness(1.1)}
+.report-filters{display:flex;gap:12px;align-items:end;flex-wrap:wrap;background:#1c130d;border:1px solid #392719;border-radius:14px;padding:18px;margin-bottom:22px}
+.report-filters label{display:flex;flex-direction:column;gap:7px;color:#b7a18d;font-size:13px;font-weight:700}
+.report-filters input{padding:10px 12px;background:#120c08;border:1px solid #392719;border-radius:8px;color:#f5eee8}
+.report-filters button{padding:10px 15px;border:0;border-radius:8px;background:#ff7a1a;color:#1b1008;font-weight:800;cursor:pointer}
+.report-cards{display:grid;grid-template-columns:repeat(4,minmax(180px,1fr));gap:16px;margin-bottom:22px}
+.report-card{background:#1c130d;border:1px solid #392719;border-radius:14px;padding:20px}
+.report-card .label{color:#b7a18d;font-size:13px;margin-bottom:10px}
+.report-card .value{font-size:26px;font-weight:900;color:#f5eee8;word-break:break-word}
+.report-card .sub{font-size:12px;color:#b7a18d;margin-top:8px}
+.report-section{background:#1c130d;border:1px solid #392719;border-radius:14px;overflow:hidden;margin-bottom:22px}
+.report-section h3{padding:18px 20px;margin:0;border-bottom:1px solid #302117}
+.report-table-wrap{overflow-x:auto}
+.report-table{width:100%;border-collapse:collapse;min-width:600px}
+.report-table th,.report-table td{padding:14px 18px;border-bottom:1px solid #302117;text-align:left}
+.report-table th{background:#24170e;color:#a9917e;font-size:12px;letter-spacing:.8px}
+.report-table td{color:#eee1d5;font-size:14px}
+.report-table tr:last-child td{border-bottom:0}
+.empty{padding:24px;color:#b7a18d;text-align:center}
+.report-message{padding:16px 20px;color:#b7a18d}
+.report-message.error{color:#f87171}
+.report-message.success{color:#4ade80}
+@media(max-width:1050px){.report-cards{grid-template-columns:repeat(2,minmax(160px,1fr))}}
+@media(max-width:600px){.report-cards{grid-template-columns:1fr}.report-card .value{font-size:23px}}
+@media print{
+ body{background:white!important;color:black!important}
+ .sidebar,.topbar,.report-actions,.report-filters,.dashboard-footer{display:none!important}
+ .main-content{width:100%!important;padding:0!important;margin:0!important}
+ .report-card,.report-section{background:white!important;border:1px solid #ccc!important;color:black!important;break-inside:avoid}
+ .report-card .label,.report-card .sub,.report-table td,.report-table th,.report-section h3{color:black!important}
+ .report-table th{background:#eee!important}
+ .report-cards{grid-template-columns:repeat(4,1fr)}
+}
+</style>
+</head>
+<body>
+<div class="admin-layout">
+<aside class="sidebar">
+  <div class="brand">Mann<span>Buns</span></div>
+  <div class="sidebar-label">ADMIN PANEL</div>
+  <nav class="sidebar-nav">
+    <a href="dashboard.html" class="nav-link"><span class="nav-icon">▦</span> Dashboard</a>
+    <a href="orders.html" class="nav-link"><span class="nav-icon">▤</span> Orders</a>
+    <a href="reports.html" class="nav-link active"><span class="nav-icon">▧</span> Reports</a>
+    <a href="products.html" class="nav-link"><span class="nav-icon">☰</span> Products</a>
+  </nav>
+  <div class="sidebar-bottom">
+    <a href="../index.html" class="nav-link"><span class="nav-icon">↗</span> View Store</a>
+    <button id="logoutButton" class="logout-button"><span class="nav-icon">⇥</span> Logout</button>
+  </div>
+</aside>
+
+<main class="main-content">
+<header class="topbar">
+  <div><p class="topbar-label">MANNBUNS ADMIN</p><h1>Reports</h1></div>
+  <div class="admin-profile"><div class="profile-avatar">A</div><div><strong>Administrator</strong><small id="adminEmail">Loading...</small></div></div>
+</header>
+
+<section class="report-header">
+  <div><h2>Sales Reports</h2><p>Review order activity, completed sales, and product performance.</p></div>
+  <div class="report-actions">
+    <button class="report-btn secondary" id="exportBtn">Export CSV</button>
+    <button class="report-btn primary" id="printBtn">Print Report</button>
+  </div>
+</section>
+
+<section class="report-filters">
+  <label>From date<input type="date" id="startDate"></label>
+  <label>To date<input type="date" id="endDate"></label>
+  <button id="applyFilter">Apply Filter</button>
+  <button id="resetFilter" class="report-btn secondary">Reset</button>
+</section>
+
+<section class="report-cards">
+  <div class="report-card"><div class="label">Orders in Period</div><div class="value" id="totalOrders">—</div><div class="sub">All order statuses</div></div>
+  <div class="report-card"><div class="label">Completed Revenue</div><div class="value" id="totalRevenue">₱0.00</div><div class="sub">Completed orders only</div></div>
+  <div class="report-card"><div class="label">Pending Orders</div><div class="value" id="pendingOrders">0</div><div class="sub">Pending / preparing</div></div>
+  <div class="report-card"><div class="label">Average Completed Order</div><div class="value" id="averageOrder">₱0.00</div><div class="sub">Completed revenue ÷ completed orders</div></div>
+</section>
+
+<section class="report-section">
+  <h3>Best-Selling Products <small style="color:#b7a18d;font-weight:400">(completed orders)</small></h3>
+  <div class="report-table-wrap"><table class="report-table">
+    <thead><tr><th>PRODUCT</th><th>QUANTITY SOLD</th><th>SALES</th></tr></thead>
+    <tbody id="productSalesBody"><tr><td colspan="3" class="empty">Loading report...</td></tr></tbody>
+  </table></div>
+</section>
+
+<section class="report-section">
+  <h3>Orders in Selected Period</h3>
+  <div class="report-table-wrap"><table class="report-table">
+    <thead><tr><th>ORDER</th><th>DATE</th><th>STATUS</th><th>TOTAL</th></tr></thead>
+    <tbody id="ordersReportBody"><tr><td colspan="4" class="empty">Loading report...</td></tr></tbody>
+  </table></div>
+</section>
+<div id="reportMessage" class="report-message"></div>
+<footer class="dashboard-footer">MannBuns Admin Panel · Reports</footer>
+</main>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="firebase-admin.js"></script>
+<script>
+const ADMIN_UID = "5UHhJoVzm8bWr3XuKM9uCdTSm6m1";
+let allOrders = [];
+let filteredOrders = [];
+
+function money(value){return "₱"+Number(value||0).toLocaleString("en-PH",{minimumFractionDigits:2,maximumFractionDigits:2});}
+function esc(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function statusText(order){return String(order.status||"pending").toLowerCase();}
+function orderDate(order){
+  const raw=order.date||order.createdAt||order.timestamp;
+  if(raw&&typeof raw.toDate==="function")return raw.toDate();
+  if(raw instanceof Date)return raw;
+  if(raw&&typeof raw.seconds==="number")return new Date(raw.seconds*1000);
+  if(typeof raw==="string"||typeof raw==="number"){const d=new Date(raw);if(!isNaN(d))return d;}
+  return null;
+}
+function formatDate(order){const d=orderDate(order);return d?d.toLocaleString():"—";}
+function isCompleted(order){return statusText(order)==="completed";}
+function isPending(order){const s=statusText(order);return s==="pending"||s==="preparing";}
+function itemArray(order){return Array.isArray(order.items)?order.items:[];}
+function itemName(item){return item.name||item.productName||item.title||"Unnamed product";}
+function itemQty(item){return Number(item.quantity??item.qty??1)||1;}
+function itemPrice(item){return Number(item.price??item.unitPrice??0)||0;}
+
+function applyFilters(){
+  const start=document.getElementById("startDate").value;
+  const end=document.getElementById("endDate").value;
+  filteredOrders=allOrders.filter(o=>{
+    const d=orderDate(o);
+    if(!d)return !start&&!end;
+    const localDay=new Date(d.getFullYear(),d.getMonth(),d.getDate());
+    if(start&&localDay<new Date(start+"T00:00:00"))return false;
+    if(end&&localDay>new Date(end+"T23:59:59"))return false;
+    return true;
+  });
+  renderReport();
+}
+function renderReport(){
+  const completed=filteredOrders.filter(isCompleted);
+  const pending=filteredOrders.filter(isPending);
+  const revenue=completed.reduce((sum,o)=>sum+Number(o.total||0),0);
+  const avg=completed.length?revenue/completed.length:0;
+  document.getElementById("totalOrders").textContent=filteredOrders.length;
+  document.getElementById("totalRevenue").textContent=money(revenue);
+  document.getElementById("pendingOrders").textContent=pending.length;
+  document.getElementById("averageOrder").textContent=money(avg);
+
+  const productMap={};
+  completed.forEach(order=>itemArray(order).forEach(item=>{
+    const name=itemName(item);
+    const qty=itemQty(item);
+    const sales=qty*itemPrice(item);
+    if(!productMap[name])productMap[name]={qty:0,sales:0};
+    productMap[name].qty+=qty;
+    productMap[name].sales+=sales;
+  }));
+  const sorted=Object.entries(productMap).sort((a,b)=>b[1].qty-a[1].qty);
+  const tbody=document.getElementById("productSalesBody");
+  tbody.innerHTML=sorted.length?sorted.map(([name,v])=>`<tr><td>${esc(name)}</td><td>${v.qty}</td><td>${money(v.sales)}</td></tr>`).join(""):`<tr><td colspan="3" class="empty">No completed product sales in this period.</td></tr>`;
+
+  const ordersBody=document.getElementById("ordersReportBody");
+  const sortedOrders=[...filteredOrders].sort((a,b)=>(orderDate(b)?.getTime()||0)-(orderDate(a)?.getTime()||0));
+  ordersBody.innerHTML=sortedOrders.length?sortedOrders.map(o=>`<tr><td>${esc(o.orderNumber||o.id||"Order")}</td><td>${esc(formatDate(o))}</td><td>${esc(o.status||"Pending")}</td><td>${money(o.total)}</td></tr>`).join(""):`<tr><td colspan="4" class="empty">No orders found for this period.</td></tr>`;
+}
+function csvEscape(value){return '"'+String(value??"").replace(/"/g,'""')+'"';}
+function exportCSV(){
+  const rows=[["Order Number","Date","Status","Subtotal","Delivery","Total","Payment"]];
+  filteredOrders.forEach(o=>{
+    rows.push([o.orderNumber||o.id||"",formatDate(o),o.status||"Pending",o.subtotal||0,o.delivery||0,o.total||0,(typeof o.payment==="string"?o.payment:(o.payment?.method||o.payment?.type||""))]);
+  });
+  const productRows=[["Product","Quantity Sold","Sales"]];
+  const sales={};
+  filteredOrders.filter(isCompleted).forEach(o=>itemArray(o).forEach(item=>{
+    const n=itemName(item);sales[n]??={qty:0,sales:0};sales[n].qty+=itemQty(item);sales[n].sales+=itemQty(item)*itemPrice(item);
+  }));
+  Object.entries(sales).sort((a,b)=>b[1].qty-a[1].qty).forEach(([n,v])=>productRows.push([n,v.qty,v.sales]));
+  const content=[...rows,[],["BEST-SELLING PRODUCTS"],...productRows].map(row=>row.map(csvEscape).join(",")).join("\r\n");
+  const blob=new Blob(["\uFEFF"+content],{type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");a.href=url;a.download="mannbuns-report.csv";a.click();URL.revokeObjectURL(url);
+}
+document.getElementById("applyFilter").addEventListener("click",applyFilters);
+document.getElementById("resetFilter").addEventListener("click",()=>{
+ document.getElementById("startDate").value="";
+ document.getElementById("endDate").value="";
+ applyFilters();
+});
+document.getElementById("exportBtn").addEventListener("click",exportCSV);
+document.getElementById("printBtn").addEventListener("click",()=>window.print());
+document.getElementById("logoutButton").addEventListener("click",async()=>{try{await auth.signOut();window.location.href="login.html";}catch(e){alert("Logout failed: "+e.message);}});
+auth.onAuthStateChanged(async user=>{
+ if(!user){window.location.href="login.html";return;}
+ if(user.uid!==ADMIN_UID){alert("Access denied. Admin only.");await auth.signOut();window.location.href="login.html";return;}
+ document.getElementById("adminEmail").textContent=user.email||"Administrator";
+ try{
+  const snapshot=await db.collection("orders").get();
+  allOrders=snapshot.docs.map(doc=>({id:doc.id,...doc.data()}));
+  applyFilters();
+  document.getElementById("reportMessage").textContent=allOrders.length+" orders loaded.";
+ }catch(error){
+  console.error("Reports load error",error);
+  document.getElementById("reportMessage").textContent="Unable to load reports: "+error.message;
+  document.getElementById("reportMessage").className="report-message error";
+ }
+});
+</script>
+</body>
+</html>
