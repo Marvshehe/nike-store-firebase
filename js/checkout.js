@@ -447,39 +447,35 @@ async function sendOrderEmail(order) {
             order.customer.email,
 
 
-        customer_name:
+        to_name:
             order.customer.name,
-
 
         order_number:
             order.orderNumber,
 
+        order_date:
+            order.date,
 
-        order_items:
+        items:
             orderItems,
-
 
         subtotal:
             formatPrice(
                 order.subtotal
             ),
 
-
-        delivery:
+        discount:
             formatPrice(
-                order.delivery
+                order.discount || 0
             ),
-
 
         total:
             formatPrice(
                 order.total
             ),
 
-
-        payment_method:
+        payment:
             order.payment,
-
 
         customer_address:
             `${order.customer.address}, ${order.customer.city}`,
