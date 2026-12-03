@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MannBuns | Product Management</title>
+<title>NIKE FLUX | Shoe Management</title>
 
 <link rel="stylesheet" href="dashboard.css">
 
@@ -357,17 +357,219 @@ body {
         padding: 20px;
     }
 }
+
+body.products-page {
+    background: #f5f5f5;
+    color: #171717;
+}
+
+.products-page .sidebar {
+    background: #fff;
+    border-right-color: #e5e7eb;
+}
+
+.products-page .brand {
+    color: #111;
+}
+
+.products-page .brand span,
+.products-page .sidebar-label,
+.products-page .topbar-label {
+    color: #737373;
+}
+
+.products-page .nav-link {
+    color: #525252;
+}
+
+.products-page .nav-link:hover {
+    background: #f3f4f6;
+    color: #111;
+}
+
+.products-page .nav-link.active {
+    background: #111;
+    color: #fff;
+}
+
+.products-page .logout-button {
+    color: #b91c1c;
+}
+
+.products-page .logout-button:hover {
+    background: #fef2f2;
+}
+
+.products-page .main-content {
+    background: #f5f5f5;
+}
+
+.products-page .topbar h1,
+.products-page .products-header h1 {
+    color: #111;
+}
+
+.products-page .admin-profile,
+.products-page .products-container {
+    background: #fff;
+    border-color: #e5e7eb;
+}
+
+.products-page .admin-profile {
+    color: #171717;
+}
+
+.products-page .admin-profile small,
+.products-page .products-header p {
+    color: #737373;
+}
+
+.products-page .profile-avatar {
+    background: #111;
+    color: #fff;
+}
+
+.products-page .add-product-btn,
+.products-page .edit-btn,
+.products-page .save-product-btn {
+    background: #111;
+    color: #fff;
+}
+
+.products-page .add-product-btn:hover,
+.products-page .edit-btn:hover,
+.products-page .save-product-btn:hover {
+    background: #333;
+}
+
+.products-page .products-toolbar input,
+.products-page .products-toolbar select,
+.products-page .form-group input,
+.products-page .form-group select,
+.products-page .form-group textarea {
+    background: #fff;
+    border-color: #d4d4d4;
+    color: #171717;
+}
+
+.products-page .products-toolbar input::placeholder,
+.products-page .form-group input::placeholder,
+.products-page .form-group textarea::placeholder {
+    color: #a3a3a3;
+}
+
+.products-page .products-toolbar input:focus,
+.products-page .products-toolbar select:focus,
+.products-page .form-group input:focus,
+.products-page .form-group select:focus,
+.products-page .form-group textarea:focus {
+    border-color: #171717;
+}
+
+.products-page .products-table th {
+    background: #fafafa;
+    border-bottom-color: #e5e7eb;
+    color: #737373;
+}
+
+.products-page .products-table td {
+    border-bottom-color: #ededed;
+    color: #262626;
+}
+
+.products-page .products-table tbody tr:hover td {
+    background: #fafafa;
+}
+
+.products-page .product-thumbnail {
+    background: #f4f4f5;
+}
+
+.products-page .product-name {
+    color: #171717;
+}
+
+.products-page .product-category,
+.products-page .products-message {
+    color: #737373;
+}
+
+.products-page .product-category {
+    text-transform: capitalize;
+}
+
+.products-page .available {
+    background: #ecfdf3;
+    color: #15803d;
+}
+
+.products-page .sold-out {
+    background: #fef2f2;
+    color: #b91c1c;
+}
+
+.products-page .delete-btn {
+    background: #fef2f2;
+    color: #b91c1c;
+}
+
+.products-page .delete-btn:hover {
+    background: #fee2e2;
+}
+
+.products-page .product-modal {
+    background: rgba(15, 23, 42, .4);
+}
+
+.products-page .product-modal-content {
+    background: #fff;
+    border-color: #e5e7eb;
+    color: #171717;
+    box-shadow: 0 24px 70px rgba(15, 23, 42, .18);
+}
+
+.products-page .close-product-modal,
+.products-page .cancel-btn {
+    background: #f5f5f5;
+    border: 1px solid #e5e7eb;
+    color: #262626;
+}
+
+.products-page .close-product-modal:hover,
+.products-page .cancel-btn:hover {
+    background: #e5e5e5;
+}
+
+.products-page .form-group label {
+    color: #525252;
+}
+
+.products-page .form-group input[type="checkbox"] {
+    accent-color: #111;
+}
+
+.products-page .products-message.error {
+    color: #b91c1c;
+}
+
+.products-page .products-message.success {
+    color: #15803d;
+}
+
+.products-page .dashboard-footer {
+    color: #737373;
+}
 </style>
 </head>
 
-<body>
+<body class="products-page">
 
 <div class="admin-layout">
 
 <!-- SIDEBAR -->
 <aside class="sidebar">
 
-    <div class="brand">Mann<span>Buns</span></div>
+    <div class="brand">NIKE <span>FLUX</span></div>
     <div class="sidebar-label">ADMIN PANEL</div>
 
     <nav class="sidebar-nav">
@@ -385,7 +587,7 @@ body {
         </a>
 
         <a href="products.html" class="nav-link active">
-            <span class="nav-icon">☰</span> Products
+            <span class="nav-icon">☰</span> Shoe Catalog
         </a>
 
     </nav>
@@ -410,8 +612,8 @@ body {
     <header class="topbar">
 
         <div>
-            <p class="topbar-label">MANNBUNS ADMIN</p>
-            <h1>Products</h1>
+            <p class="topbar-label">NIKE FLUX ADMIN</p>
+            <h1>Shoe Catalog</h1>
         </div>
 
         <div class="admin-profile">
@@ -427,12 +629,12 @@ body {
     <section class="products-header">
 
         <div>
-            <h1>Product Management</h1>
-            <p>Add, edit, remove, and manage your burger menu.</p>
+            <h1>Footwear Catalog</h1>
+            <p>Manage your footwear catalog, from new arrivals to trail-ready pairs.</p>
         </div>
 
         <button class="add-product-btn" id="addProductBtn">
-            + Add Product
+            + Add Shoe
         </button>
 
     </section>
@@ -445,15 +647,15 @@ body {
             <input
                 type="search"
                 id="searchProducts"
-                placeholder="Search products..."
+                placeholder="Search shoes..."
             >
 
             <select id="categoryFilter">
-                <option value="all">All Categories</option>
-                <option value="smash">Smash Burgers</option>
-                <option value="chicken">Chicken</option>
-                <option value="classic">Classics</option>
-                <option value="plant">Plant-Based</option>
+                <option value="all">All Shoe Types</option>
+                <option value="lifestyle">Lifestyle</option>
+                <option value="running">Running</option>
+                <option value="basketball">Basketball</option>
+                <option value="trail">Trail</option>
             </select>
 
         </div>
@@ -464,10 +666,10 @@ body {
 
                 <thead>
                     <tr>
-                        <th>IMAGE</th>
-                        <th>PRODUCT</th>
+                        <th>SHOE IMAGE</th>
+                        <th>SHOE</th>
                         <th>PRICE</th>
-                        <th>STATUS</th>
+                        <th>SALE STATUS</th>
                         <th>ACTIONS</th>
                     </tr>
                 </thead>
@@ -476,7 +678,7 @@ body {
 
                     <tr>
                         <td colspan="5" class="products-message">
-                            Loading products...
+                            Loading shoes...
                         </td>
                     </tr>
 
@@ -491,7 +693,7 @@ body {
     </section>
 
     <footer class="dashboard-footer">
-        MannBuns Admin Panel · Product Management
+        NIKE FLUX Admin · Shoe Management
     </footer>
 
 </main>
@@ -504,7 +706,7 @@ body {
 
         <div class="product-modal-header">
 
-            <h2 id="modalTitle">Add Product</h2>
+            <h2 id="modalTitle">Add Shoe</h2>
 
             <button
                 class="close-product-modal"
@@ -519,7 +721,7 @@ body {
             <input type="hidden" id="productId">
 
             <div class="form-group">
-                <label for="productName">Product Name *</label>
+                <label for="productName">Shoe Name *</label>
                 <input id="productName" required maxlength="100">
             </div>
 
@@ -531,37 +733,37 @@ body {
             <div class="form-group">
                 <label for="productCategory">Category *</label>
                 <select id="productCategory" required>
-                    <option value="">Choose category</option>
-                    <option value="smash">Smash Burgers</option>
-                    <option value="chicken">Chicken</option>
-                    <option value="classic">Classics</option>
-                    <option value="plant">Plant-Based</option>
+                    <option value="">Choose shoe type</option>
+                    <option value="lifestyle">Lifestyle</option>
+                    <option value="running">Running</option>
+                    <option value="basketball">Basketball</option>
+                    <option value="trail">Trail</option>
                 </select>
             </div>
 
             <div class="form-group">
-                <label for="productNumber">Menu Number</label>
-                <input id="productNumber" placeholder="e.g. 01">
+                <label for="productNumber">Style Number / SKU</label>
+                <input id="productNumber" placeholder="e.g. AIR-MAX-01">
             </div>
 
             <div class="form-group">
                 <label for="productTag">Product Tag</label>
-                <input id="productTag" placeholder="e.g. BEST SELLER">
+                <input id="productTag" placeholder="e.g. NEW ARRIVAL">
             </div>
 
             <div class="form-group full">
-                <label for="productImage">Image URL or local filename *</label>
-                <input id="productImage" type="text" placeholder="images/bacon_smash_burger.webp or https://..." required>
+                <label for="productImage">Shoe image URL or filename *</label>
+                <input id="productImage" type="text" placeholder="images/nike-air-max.webp or https://..." required>
             </div>
 
             <div class="form-group full">
-                <label for="productDescription">Description *</label>
-                <textarea id="productDescription" required></textarea>
+                <label for="productDescription">Shoe Description *</label>
+                <textarea id="productDescription" placeholder="Describe the fit, cushioning, materials, and ideal use." required></textarea>
             </div>
 
             <div class="form-group full form-checkbox">
                 <input type="checkbox" id="productAvailable" checked>
-                <label for="productAvailable">Product is available</label>
+                <label for="productAvailable">Available for sale</label>
             </div>
 
             <div class="form-actions">
@@ -579,7 +781,7 @@ body {
                     class="save-product-btn"
                     id="saveProductBtn"
                 >
-                    Save Product
+                    Save Shoe
                 </button>
 
             </div>
@@ -662,7 +864,7 @@ async function loadProducts() {
     productTable.innerHTML = `
         <tr>
             <td colspan="5" class="products-message">
-                Loading products...
+                Loading shoes...
             </td>
         </tr>
     `;
@@ -682,7 +884,7 @@ async function loadProducts() {
 
         displayProducts();
 
-        showMessage(`${productList.length} products loaded.`);
+        showMessage(`${productList.length} shoes loaded.`);
 
     } catch (error) {
 
@@ -730,7 +932,7 @@ function displayProducts() {
         productTable.innerHTML = `
             <tr>
                 <td colspan="5" class="products-message">
-                    No products found.
+                    No shoes found.
                 </td>
             </tr>
         `;
@@ -815,10 +1017,10 @@ function openModal(product = null) {
         product ? product.id : "";
 
     document.getElementById("modalTitle").textContent =
-        product ? "Edit Product" : "Add Product";
+        product ? "Edit Shoe" : "Add Shoe";
 
     document.getElementById("saveProductBtn").textContent =
-        product ? "Update Product" : "Save Product";
+        product ? "Update Shoe" : "Save Shoe";
 
     document.getElementById("productName").value =
         product?.name || "";
@@ -894,7 +1096,7 @@ productForm.addEventListener("submit", async (event) => {
                 .doc(editingProduct.id)
                 .update(productData);
 
-            showMessage("Product updated successfully!", "success");
+            showMessage("Shoe updated successfully!", "success");
 
         } else {
 
@@ -904,7 +1106,7 @@ productForm.addEventListener("submit", async (event) => {
             await db.collection("products")
                 .add(productData);
 
-            showMessage("Product added successfully!", "success");
+            showMessage("Shoe added successfully!", "success");
 
         }
 
@@ -950,7 +1152,7 @@ productTable.addEventListener("click", async (event) => {
     if (button.dataset.action === "delete") {
 
         const confirmed = confirm(
-            `Are you sure you want to delete "${product.name}"?`
+            `Remove "${product.name}" from the shoe catalog?`
         );
 
         if (!confirmed) return;
@@ -959,7 +1161,7 @@ productTable.addEventListener("click", async (event) => {
 
             await db.collection("products").doc(id).delete();
 
-            showMessage("Product deleted successfully!", "success");
+            showMessage("Shoe removed successfully!", "success");
 
             await loadProducts();
 
