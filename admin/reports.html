@@ -93,7 +93,7 @@ body{margin:0}
 <section class="report-header">
   <div><h2>Sales Reports</h2><p>Review order activity, completed sales, and shoe performance.</p></div>
   <div class="report-actions">
-    <button class="report-btn secondary" id="exportBtn">Export CSV</button>
+    <button class="report-btn secondary" id="exportBtn">Export PDF</button>
     <button class="report-btn primary" id="printBtn">Print Report</button>
   </div>
 </section>
@@ -136,6 +136,8 @@ body{margin:0}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="firebase-admin.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
 <script>
 const ADMIN_UID = "tfL2wmVk7fV3kPkb5D28fLlaOKV2";
 let allOrders = [];
@@ -200,22 +202,77 @@ function renderReport(){
   const sortedOrders=[...filteredOrders].sort((a,b)=>(orderDate(b)?.getTime()||0)-(orderDate(a)?.getTime()||0));
   ordersBody.innerHTML=sortedOrders.length?sortedOrders.map(o=>`<tr><td>${esc(o.orderNumber||o.id||"Order")}</td><td>${esc(formatDate(o))}</td><td>${esc(o.status||"Pending")}</td><td>${money(o.total)}</td></tr>`).join(""):`<tr><td colspan="4" class="empty">No orders found for this period.</td></tr>`;
 }
-function csvEscape(value){return '"'+String(value??"").replace(/"/g,'""')+'"';}
-function exportCSV(){
-  const rows=[["Order Number","Date","Status","Subtotal","Delivery","Total","Payment"]];
-  filteredOrders.forEach(o=>{
-    rows.push([o.orderNumber||o.id||"",formatDate(o),o.status||"Pending",o.subtotal||0,o.delivery||0,o.total||0,(typeof o.payment==="string"?o.payment:(o.payment?.method||o.payment?.type||""))]);
-  });
-  const productRows=[["Shoe","Quantity Sold","Sales"]];
-  const sales={};
-  filteredOrders.filter(isCompleted).forEach(o=>itemArray(o).forEach(item=>{
-    const n=itemName(item);sales[n]??={qty:0,sales:0};sales[n].qty+=itemQty(item);sales[n].sales+=itemQty(item)*itemPrice(item);
-  }));
-  Object.entries(sales).sort((a,b)=>b[1].qty-a[1].qty).forEach(([n,v])=>productRows.push([n,v.qty,v.sales]));
-  const content=[...rows,[],["BEST-SELLING SHOES"],...productRows].map(row=>row.map(csvEscape).join(",")).join("\r\n");
-  const blob=new Blob(["\uFEFF"+content],{type:"text/csv;charset=utf-8"});
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement("a");a.href=url;a.download="nike-flux-report.csv";a.click();URL.revokeObjectURL(url);
+function exportPDF(){
+  const reportMessage=document.getElementById("reportMessage");
+  const JsPDF=window.jspdf?.jsPDF;
+  if(!JsPDF||!JsPDF.API.autoTable){
+    reportMessage.textContent="PDF export is unavailable. Check your connection and try again.";
+    reportMessage.className="report-message error";
+    return;
+  }
+
+  try{
+    const doc=new JsPDF();
+    const completed=filteredOrders.filter(isCompleted);
+    const pending=filteredOrders.filter(isPending);
+    const revenue=completed.reduce((sum,o)=>sum+Number(o.total||0),0);
+    const average=completed.length?revenue/completed.length:0;
+    const start=document.getElementById("startDate").value||"Any";
+    const end=document.getElementById("endDate").value||"Any";
+    const formatPDFMoney=value=>"PHP "+Number(value||0).toLocaleString("en-PH",{minimumFractionDigits:2,maximumFractionDigits:2});
+    const paymentLabel=payment=>typeof payment==="string"?payment:(payment?.method||payment?.type||"");
+
+    doc.setFontSize(18);
+    doc.text("NIKE FLUX - Sales Report",14,18);
+    doc.setFontSize(10);
+    doc.text(`Period: ${start} to ${end}`,14,26);
+    doc.text(`Generated: ${new Date().toLocaleString()}`,14,32);
+    doc.text(`Orders: ${filteredOrders.length}   Completed revenue: ${formatPDFMoney(revenue)}`,14,40);
+    doc.text(`Pending: ${pending.length}   Average completed order: ${formatPDFMoney(average)}`,14,46);
+
+    doc.autoTable({
+      startY:52,
+      head:[["Order Number","Date","Status","Subtotal","Delivery","Total","Payment"]],
+      body:filteredOrders.map(o=>[
+        o.orderNumber||o.id||"",
+        formatDate(o),
+        o.status||"Pending",
+        formatPDFMoney(o.subtotal),
+        formatPDFMoney(o.delivery),
+        formatPDFMoney(o.total),
+        paymentLabel(o.payment)
+      ]),
+      styles:{fontSize:8,cellPadding:2},
+      headStyles:{fillColor:[35,35,35]}
+    });
+
+    const sales={};
+    completed.forEach(order=>itemArray(order).forEach(item=>{
+      const name=itemName(item);
+      if(!sales[name])sales[name]={qty:0,sales:0};
+      sales[name].qty+=itemQty(item);
+      sales[name].sales+=itemQty(item)*itemPrice(item);
+    }));
+    const productRows=Object.entries(sales)
+      .sort((a,b)=>b[1].qty-a[1].qty)
+      .map(([name,value])=>[name,String(value.qty),formatPDFMoney(value.sales)]);
+
+    doc.autoTable({
+      startY:(doc.lastAutoTable?.finalY||52)+10,
+      head:[["Best-Selling Shoe","Quantity Sold","Sales"]],
+      body:productRows.length?productRows:[["No completed shoe sales","",""]],
+      styles:{fontSize:9,cellPadding:2},
+      headStyles:{fillColor:[35,35,35]}
+    });
+
+    doc.save(`nike-flux-report-${new Date().toISOString().slice(0,10)}.pdf`);
+    reportMessage.textContent="PDF report downloaded.";
+    reportMessage.className="report-message success";
+  }catch(error){
+    console.error("PDF export failed:",error);
+    reportMessage.textContent="Unable to create the PDF report: "+error.message;
+    reportMessage.className="report-message error";
+  }
 }
 document.getElementById("applyFilter").addEventListener("click",applyFilters);
 document.getElementById("resetFilter").addEventListener("click",()=>{
@@ -223,7 +280,7 @@ document.getElementById("resetFilter").addEventListener("click",()=>{
  document.getElementById("endDate").value="";
  applyFilters();
 });
-document.getElementById("exportBtn").addEventListener("click",exportCSV);
+document.getElementById("exportBtn").addEventListener("click",exportPDF);
 document.getElementById("printBtn").addEventListener("click",()=>window.print());
 document.getElementById("logoutButton").addEventListener("click",async()=>{try{await auth.signOut();window.location.href="login.html";}catch(e){alert("Logout failed: "+e.message);}});
 auth.onAuthStateChanged(async user=>{
